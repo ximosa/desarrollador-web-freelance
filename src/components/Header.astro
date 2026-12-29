@@ -1,0 +1,123 @@
+---
+import { withBase } from '../lib/url';
+
+interface Props {
+  active?: 'inicio' | 'modulos' | 'laboratorio' | 'recursos' | 'proyecto';
+}
+
+const { active = 'inicio' } = Astro.props;
+
+const navItems = [
+  { id: 'modulos', label: 'Módulos', href: withBase('/modulos') },
+  { id: 'laboratorio', label: 'Laboratorio', href: withBase('/laboratorio') },
+  { id: 'recursos', label: 'Recursos', href: withBase('/recursos') },
+  { id: 'proyecto', label: 'Proyecto final', href: withBase('/proyecto-final') },
+];
+---
+
+<header class="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur-sm">
+  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+    <a
+      href={withBase('/')}
+      class="font-display text-lg font-bold tracking-tight text-ink whitespace-nowrap shrink-0 hover:text-accent transition-colors"
+    >
+      Academia Webgae
+    </a>
+
+    <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-7 text-sm font-medium text-body">
+      {navItems.map((item) => {
+        const isCurrent = active === item.id;
+        return (
+          <a
+            href={item.href}
+            aria-current={isCurrent ? 'page' : undefined}
+            class={`whitespace-nowrap shrink-0 py-1 transition-colors ${
+              isCurrent
+                ? 'text-accent underline underline-offset-8 decoration-2'
+                : 'text-body hover:text-ink hover:underline hover:underline-offset-8 hover:decoration-line'
+            }`}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="flex items-center gap-3 shrink-0">
+      <a
+        href={withBase('/modulos/empezar-como-freelance/que-significa-trabajar-como-freelance')}
+        id="header-cta"
+        data-default-href={withBase('/modulos/empezar-como-freelance/que-significa-trabajar-como-freelance')}
+        class="inline-flex items-center justify-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover whitespace-nowrap shrink-0"
+      >
+        Empezar curso
+      </a>
+
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label="Abrir menú de navegación"
+        class="inline-flex md:hidden h-10 w-10 items-center justify-center rounded-lg border border-line text-ink hover:bg-canvas transition-colors shrink-0"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav
+    id="mobile-nav"
+    aria-label="Navegación móvil"
+    class="hidden md:hidden border-t border-line bg-surface px-4 py-3"
+  >
+    <div class="flex flex-col gap-1">
+      <a
+        href={withBase('/')}
+        class={`rounded-md px-3 py-2.5 text-sm font-medium ${active === 'inicio' ? 'bg-accent-soft text-accent' : 'text-body hover:bg-canvas'}`}
+      >
+        Inicio y panel
+      </a>
+      {navItems.map((item) => {
+        const isCurrent = active === item.id;
+        return (
+          <a
+            href={item.href}
+            class={`rounded-md px-3 py-2.5 text-sm font-medium ${isCurrent ? 'bg-accent-soft text-accent' : 'text-body hover:bg-canvas'}`}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </div>
+  </nav>
+</header>
+
+<script>
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  const mobileNav = document.getElementById('mobile-nav');
+  if (toggleBtn && mobileNav) {
+    toggleBtn.addEventListener('click', () => {
+      const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+      toggleBtn.setAttribute('aria-expanded', String(!expanded));
+      mobileNav.classList.toggle('hidden');
+    });
+  }
+
+  // Actualizar botón principal si el alumno ya empezó una lección
+  try {
+    const raw = localStorage.getItem('webgae_freelance_progress_v1');
+    if (raw) {
+      const data = JSON.parse(raw);
+      const cta = document.getElementById('header-cta') as HTMLAnchorElement | null;
+      if (cta && data?.lastLesson?.href) {
+        cta.href = data.lastLesson.href;
+        cta.textContent = 'Continuar curso';
+      }
+    }
+  } catch {
+    // localStorage no disponible
+  }
+</script>

@@ -1,0 +1,127 @@
+---
+import { MEETING_SCENARIOS } from '../../data/lab-scenarios';
+---
+
+<section id="sim-reuniones" class="lab-panel hidden space-y-6">
+  <div class="rounded-2xl border border-line bg-surface p-6 sm:p-8">
+    <h2 class="font-display text-2xl font-bold text-ink">Simulador de reuniones con clientes</h2>
+    <p class="mt-2 max-w-2xl text-sm text-body">
+      Practica cómo responder en cuatro situaciones comerciales reales. Elige la respuesta que darías y lee por qué funciona o qué riesgo implica.
+    </p>
+
+    <div class="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Situaciones comerciales">
+      {MEETING_SCENARIOS.map((s, idx) => (
+        <button
+          type="button"
+          data-scenario-btn={s.id}
+          class={`scenario-btn rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+            idx === 0
+              ? 'border-accent bg-accent text-white'
+              : 'border-line bg-surface text-body hover:border-slate-300 hover:text-ink'
+          }`}
+        >
+          {idx + 1}. {s.business.split('(')[0].trim()}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="space-y-4">
+    {MEETING_SCENARIOS.map((scenario, idx) => (
+      <article
+        data-scenario-panel={scenario.id}
+        class={`scenario-panel rounded-2xl border border-line bg-surface p-6 sm:p-8 ${idx === 0 ? '' : 'hidden'}`}
+      >
+        <div class="text-xs font-medium text-muted">
+          <span>{scenario.business}</span>
+          <span aria-hidden="true"> · </span>
+          <span>Situación {idx + 1} de {MEETING_SCENARIOS.length}</span>
+        </div>
+        <h3 class="mt-1.5 font-display text-xl font-bold text-ink">{scenario.title}</h3>
+        <p class="mt-2 text-sm text-body">{scenario.context}</p>
+
+        <div class="mt-5 rounded-xl bg-canvas p-5 border border-line">
+          <p class="text-xs font-semibold text-muted">Cliente dice:</p>
+          <p class="mt-1.5 text-base font-medium leading-relaxed text-ink">«{scenario.clientQuote}»</p>
+        </div>
+
+        <p class="mt-6 text-sm font-semibold text-ink">¿Cómo responderías?</p>
+        <div class="mt-3 space-y-3">
+          {scenario.options.map((opt, oi) => (
+            <button
+              type="button"
+              data-opt-scenario={scenario.id}
+              data-opt-quality={opt.quality}
+              data-opt-outcome={opt.outcome}
+              data-opt-feedback={opt.feedback}
+              class="meeting-opt w-full text-left rounded-xl border border-line bg-surface p-4 text-sm leading-relaxed text-body hover:border-accent hover:bg-accent-soft/40 transition-colors cursor-pointer"
+            >
+              <span class="font-semibold text-ink mr-2">{String.fromCharCode(65 + oi)}.</span>
+              {opt.label}
+            </button>
+          ))}
+        </div>
+
+        <div data-feedback-for={scenario.id} class="hidden mt-5 rounded-xl border p-5" aria-live="polite">
+          <p class="feedback-badge text-xs font-semibold"></p>
+          <p class="feedback-outcome mt-1 font-display text-base font-bold text-ink"></p>
+          <p class="feedback-text mt-2 text-sm leading-relaxed text-body"></p>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  const scenarioBtns = document.querySelectorAll('.scenario-btn');
+  const scenarioPanels = document.querySelectorAll('.scenario-panel');
+
+  scenarioBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-scenario-btn');
+      scenarioBtns.forEach((b) => {
+        b.classList.remove('border-accent', 'bg-accent', 'text-white');
+        b.classList.add('border-line', 'bg-surface', 'text-body');
+      });
+      btn.classList.add('border-accent', 'bg-accent', 'text-white');
+      btn.classList.remove('border-line', 'bg-surface', 'text-body');
+
+      scenarioPanels.forEach((p) => {
+        p.classList.toggle('hidden', p.getAttribute('data-scenario-panel') !== id);
+      });
+    });
+  });
+
+  document.querySelectorAll('.meeting-opt').forEach((optBtn) => {
+    optBtn.addEventListener('click', () => {
+      const sId = optBtn.getAttribute('data-opt-scenario');
+      const quality = optBtn.getAttribute('data-opt-quality');
+      const outcome = optBtn.getAttribute('data-opt-outcome') || '';
+      const feedback = optBtn.getAttribute('data-opt-feedback') || '';
+      const box = document.querySelector(`[data-feedback-for="${sId}"]`) as HTMLElement | null;
+      if (!box) return;
+
+      box.classList.remove('hidden', 'border-teal-200', 'bg-done-soft', 'border-amber-200', 'bg-caution-soft', 'border-red-200', 'bg-red-50');
+      const badge = box.querySelector('.feedback-badge') as HTMLElement;
+      const outEl = box.querySelector('.feedback-outcome') as HTMLElement;
+      const txtEl = box.querySelector('.feedback-text') as HTMLElement;
+
+      if (quality === 'optimal') {
+        box.classList.add('border-teal-200', 'bg-done-soft');
+        badge.className = 'feedback-badge text-xs font-semibold text-done';
+        badge.textContent = 'Decisión adecuada';
+      } else if (quality === 'regular') {
+        box.classList.add('border-amber-200', 'bg-caution-soft');
+        badge.className = 'feedback-badge text-xs font-semibold text-caution';
+        badge.textContent = 'Mejorable';
+      } else {
+        box.classList.add('border-red-200', 'bg-red-50');
+        badge.className = 'feedback-badge text-xs font-semibold text-red-700';
+        badge.textContent = 'Riesgo comercial';
+      }
+
+      outEl.textContent = outcome;
+      txtEl.textContent = feedback;
+    });
+  });
+</script>

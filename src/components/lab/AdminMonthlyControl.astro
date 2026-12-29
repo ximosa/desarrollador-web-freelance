@@ -1,0 +1,103 @@
+<section id="sim-control-mensual" class="lab-panel hidden grid gap-8 lg:grid-cols-12 items-start">
+  <div class="lg:col-span-7 rounded-2xl border border-line bg-surface p-6 sm:p-8 space-y-6">
+    <div>
+      <h2 class="font-display text-2xl font-bold text-ink">Control económico mensual</h2>
+      <p class="mt-2 text-sm text-body">
+        Introduce tus ingresos cobrados, gastos operativos, impuestos estimados a reservar y facturas pendientes de cobro para ver tu situación real del mes.
+      </p>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div>
+        <label for="amc-income" class="block text-sm font-semibold text-ink">Ingresos cobrados (€ base)</label>
+        <p class="text-xs text-muted">Dinero ya ingresado en banco (sin IVA)</p>
+        <input id="amc-income" type="number" min="0" step="50" value="2800" class="mt-2 w-full rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-mono tabular-nums text-ink" />
+      </div>
+
+      <div>
+        <label for="amc-expenses" class="block text-sm font-semibold text-ink">Gastos de actividad (€)</label>
+        <p class="text-xs text-muted">Cuota, gestoría, software, hosting, etc.</p>
+        <input id="amc-expenses" type="number" min="0" step="25" value="650" class="mt-2 w-full rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-mono tabular-nums text-ink" />
+      </div>
+
+      <div>
+        <label for="amc-tax-pct" class="block text-sm font-semibold text-ink">Reserva fiscal estimada (%)</label>
+        <p class="text-xs text-muted">Orientativo sobre beneficio bruto (ajusta a tu caso)</p>
+        <input id="amc-tax-pct" type="number" min="0" max="60" step="1" value="22" class="mt-2 w-full rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-mono tabular-nums text-ink" />
+      </div>
+
+      <div>
+        <label for="amc-pending" class="block text-sm font-semibold text-ink">Pagos pendientes de cobro (€)</label>
+        <p class="text-xs text-muted">Facturas emitidas aún no abonadas</p>
+        <input id="amc-pending" type="number" min="0" step="50" value="950" class="mt-2 w-full rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-mono tabular-nums text-ink" />
+      </div>
+    </div>
+
+    <div role="note" class="rounded-xl border border-amber-200 bg-caution-soft p-4 text-xs leading-relaxed text-body">
+      <strong class="text-caution">Carácter educativo:</strong> esta simulación no sustituye contabilidad ni asesoramiento fiscal. Ajusta la reserva estimada con tu gestoría según tu situación real.
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 rounded-2xl border border-line bg-surface p-6 sm:p-8 space-y-5">
+    <div>
+      <p class="text-xs font-medium text-muted">Liquidez estimada libre del mes</p>
+      <p id="amc-free" class="mt-1 font-display text-4xl font-bold text-ink tabular-nums">1.677 €</p>
+      <p id="amc-health" class="mt-1 text-xs font-medium text-done">Situación equilibrada para cubrir gastos y reserva.</p>
+    </div>
+
+    <div class="border-t border-line pt-4 space-y-3 text-sm">
+      <div class="flex justify-between">
+        <span class="text-body">Beneficio operativo (antes de impuestos)</span>
+        <span id="amc-profit" class="font-mono font-semibold text-ink tabular-nums">2.150 €</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-body">Reserva fiscal orientativa</span>
+        <span id="amc-tax-val" class="font-mono font-medium text-caution tabular-nums">473 €</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-body">Facturación total del mes (cobrado + pendiente)</span>
+        <span id="amc-billed" class="font-mono font-medium text-ink tabular-nums">3.750 €</span>
+      </div>
+      <div class="flex justify-between border-t border-line pt-3">
+        <span class="text-body">Peso del gasto sobre cobros</span>
+        <span id="amc-ratio" class="font-mono font-medium text-ink tabular-nums">23 %</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const amcIds = ['amc-income', 'amc-expenses', 'amc-tax-pct', 'amc-pending'];
+  function updateAMC() {
+    const inc = Math.max(0, Number((document.getElementById('amc-income') as HTMLInputElement)?.value || 0));
+    const exp = Math.max(0, Number((document.getElementById('amc-expenses') as HTMLInputElement)?.value || 0));
+    const taxPct = Math.max(0, Math.min(60, Number((document.getElementById('amc-tax-pct') as HTMLInputElement)?.value || 0)));
+    const pending = Math.max(0, Number((document.getElementById('amc-pending') as HTMLInputElement)?.value || 0));
+
+    const profit = inc - exp;
+    const taxReserve = profit > 0 ? profit * (taxPct / 100) : 0;
+    const free = profit - taxReserve;
+    const ratio = inc > 0 ? Math.round((exp / inc) * 100) : 0;
+
+    const eur = (v: number) => `${Math.round(v).toLocaleString('es-ES')} €`;
+    (document.getElementById('amc-free')!).textContent = eur(free);
+    (document.getElementById('amc-profit')!).textContent = eur(profit);
+    (document.getElementById('amc-tax-val')!).textContent = eur(taxReserve);
+    (document.getElementById('amc-billed')!).textContent = eur(inc + pending);
+    (document.getElementById('amc-ratio')!).textContent = `${ratio} %`;
+
+    const health = document.getElementById('amc-health')!;
+    if (free < 0) {
+      health.className = 'mt-1 text-xs font-medium text-red-700';
+      health.textContent = 'Atención: este mes tus gastos superan lo cobrado. Revisa cobros pendientes o fondo de reserva.';
+    } else if (free < 1000) {
+      health.className = 'mt-1 text-xs font-medium text-caution';
+      health.textContent = 'Margen ajustado: conviene vigilar vencimientos pendientes y gastos prescindibles.';
+    } else {
+      health.className = 'mt-1 text-xs font-medium text-done';
+      health.textContent = 'Situación equilibrada para cubrir gastos, reserva fiscal y asignación personal.';
+    }
+  }
+  amcIds.forEach((id) => document.getElementById(id)?.addEventListener('input', updateAMC));
+  updateAMC();
+</script>

@@ -1,0 +1,156 @@
+<section id="sim-propuestas" class="lab-panel hidden grid gap-8 lg:grid-cols-12 items-start">
+  <div class="lg:col-span-5 rounded-2xl border border-line bg-surface p-6 space-y-4 no-print">
+    <div>
+      <h2 class="font-display text-2xl font-bold text-ink">Generador de propuestas</h2>
+      <p class="mt-1 text-sm text-body">Rellena los datos y copia o imprime una propuesta comercial estructurada.</p>
+    </div>
+
+    <div class="space-y-3.5 text-sm">
+      <div>
+        <label for="pg-client" class="block font-semibold text-ink">Cliente o empresa</label>
+        <input id="pg-client" type="text" value="Clínica Fisioterapia Alborada" class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-ink" />
+      </div>
+      <div>
+        <label for="pg-author" class="block font-semibold text-ink">Tu nombre o estudio</label>
+        <input id="pg-author" type="text" value="Laura Méndez · Diseño y Desarrollo Web" class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-ink" />
+      </div>
+      <div>
+        <label for="pg-service" class="block font-semibold text-ink">Servicio principal</label>
+        <select id="pg-service" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink">
+          <option value="Web corporativa / servicios en Astro">Web corporativa / servicios en Astro</option>
+          <option value="Web editable en WordPress">Web editable en WordPress</option>
+          <option value="Landing page de captación">Landing page de captación</option>
+          <option value="Web para restaurante con carta digital">Web para restaurante con carta digital</option>
+          <option value="Tienda online básica">Tienda online básica</option>
+        </select>
+      </div>
+      <div>
+        <label for="pg-goal" class="block font-semibold text-ink">Objetivo principal</label>
+        <textarea id="pg-goal" rows="2" class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-ink">Facilitar las solicitudes de cita desde el móvil, mostrar claramente cada tratamiento y mejorar la velocidad de carga.</textarea>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="pg-price" class="block font-semibold text-ink">Inversión base (€)</label>
+          <input id="pg-price" type="number" min="200" step="50" value="1850" class="mt-1 w-full rounded-lg border border-line px-3 py-2 font-mono tabular-nums text-ink" />
+        </div>
+        <div>
+          <label for="pg-weeks" class="block font-semibold text-ink">Plazo estimado</label>
+          <input id="pg-weeks" type="text" value="4 semanas" class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-ink" />
+        </div>
+      </div>
+      <div>
+        <label for="pg-payment" class="block font-semibold text-ink">Condiciones de pago</label>
+        <select id="pg-payment" class="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink">
+          <option value="40 % al iniciar · 30 % al aprobar diseño · 30 % antes de publicar">40 % / 30 % / 30 % (estándar)</option>
+          <option value="50 % al iniciar · 50 % antes de publicar">50 % / 50 % (proyecto breve)</option>
+          <option value="30 % inicio · 30 % diseño · 25 % pruebas · 15 % entrega">30 % / 30 % / 25 % / 15 % (proyecto amplio)</option>
+        </select>
+      </div>
+      <fieldset>
+        <legend class="font-semibold text-ink">Entregables incluidos</legend>
+        <div class="mt-2 space-y-1.5 text-xs text-body">
+          <label class="flex items-center gap-2"><input type="checkbox" class="pg-inc accent-accent" value="Diseño responsive adaptado a móvil, tableta y escritorio" checked /> Diseño responsive completo</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="pg-inc accent-accent" value="Formulario de contacto validado y comprobado" checked /> Formulario de contacto probado</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="pg-inc accent-accent" value="SEO técnico básico (títulos, descripciones, encabezados y rendimiento)" checked /> SEO técnico básico</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="pg-inc accent-accent" value="2 rondas agrupadas de revisiones" checked /> 2 rondas de revisiones</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="pg-inc accent-accent" value="Publicación en dominio del cliente y sesión de formación de 45 min" checked /> Publicación y formación (45 min)</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="pg-inc accent-accent" value="Apoyo en borrador de textos comerciales mediante entrevista previa" /> Ayuda en borrador de textos</label>
+        </div>
+      </fieldset>
+    </div>
+  </div>
+
+  <div class="lg:col-span-7 rounded-2xl border border-line bg-surface overflow-hidden print-area">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-canvas px-5 py-3 no-print">
+      <p class="text-xs font-semibold text-ink">Vista previa lista para entregar</p>
+      <div class="flex items-center gap-2">
+        <button type="button" id="pg-copy" class="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:border-accent hover:text-accent transition-colors cursor-pointer">Copiar texto</button>
+        <button type="button" id="pg-download" class="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:border-accent hover:text-accent transition-colors cursor-pointer">Descargar .txt</button>
+        <button type="button" id="pg-print" class="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover transition-colors cursor-pointer">Imprimir / PDF</button>
+      </div>
+    </div>
+    <pre id="pg-output" class="p-6 sm:p-8 font-sans text-sm leading-relaxed text-body whitespace-pre-wrap"></pre>
+  </div>
+</section>
+
+<script>
+  const pgIds = ['pg-client', 'pg-author', 'pg-service', 'pg-goal', 'pg-price', 'pg-weeks', 'pg-payment'];
+  const pgOut = document.getElementById('pg-output');
+
+  function renderProposal() {
+    if (!pgOut) return;
+    const client = (document.getElementById('pg-client') as HTMLInputElement)?.value || '[Cliente]';
+    const author = (document.getElementById('pg-author') as HTMLInputElement)?.value || '[Tu nombre]';
+    const service = (document.getElementById('pg-service') as HTMLSelectElement)?.value || '';
+    const goal = (document.getElementById('pg-goal') as HTMLTextAreaElement)?.value || '';
+    const price = Number((document.getElementById('pg-price') as HTMLInputElement)?.value || 0);
+    const weeks = (document.getElementById('pg-weeks') as HTMLInputElement)?.value || '4 semanas';
+    const payment = (document.getElementById('pg-payment') as HTMLSelectElement)?.value || '';
+    const includes = Array.from(document.querySelectorAll('.pg-inc:checked')).map(
+      (el) => `- ${(el as HTMLInputElement).value}`
+    );
+
+    const today = new Date().toLocaleDateString('es-ES');
+    pgOut.textContent = `PROPUESTA COMERCIAL — ${client.toUpperCase()}
+Preparada por: ${author}
+Fecha: ${today} · Validez de la oferta: 30 días naturales
+
+1. Objetivo del proyecto
+${goal}
+
+2. Solución propuesta
+Desarrollo de: ${service}.
+El proyecto se estructura para ofrecer una lectura clara en móvil, carga rápida y un camino sencillo para que el visitante contacte o reserve.
+
+3. Entregables incluidos
+${includes.length ? includes.join('\n') : '- Alcance básico acordado en reunión.'}
+
+4. Exclusiones habituales
+- Compra de dominios, alojamiento, licencias de pago externas o sesiones de fotografía.
+- Nuevas secciones o idiomas añadidos tras aprobar el alcance inicial.
+- Redacción legal (textos de privacidad, cookies y aviso legal aportados por el cliente o su asesoría).
+
+5. Plazo estimado
+${weeks} desde la recepción completa de los materiales y la confirmación del anticipo inicial.
+
+6. Inversión y condiciones de pago
+- Importe total (base imponible): ${price.toLocaleString('es-ES')} € (+ impuestos aplicables según normativa).
+- Forma de pago: ${payment}.
+
+7. Siguiente paso
+Para reservar fecha de inicio, responde confirmando esta propuesta y te enviaré el documento de bienvenida junto con la factura del primer hito.
+
+(Modelo generado en Laboratorio Freelance — Academia Webgae / Webgae.com)`;
+  }
+
+  pgIds.forEach((id) => {
+    const el = document.getElementById(id);
+    el?.addEventListener('input', renderProposal);
+    el?.addEventListener('change', renderProposal);
+  });
+  document.querySelectorAll('.pg-inc').forEach((cb) => cb.addEventListener('change', renderProposal));
+
+  document.getElementById('pg-copy')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    try {
+      await navigator.clipboard.writeText(pgOut?.textContent || '');
+      btn.textContent = 'Copiado';
+      setTimeout(() => (btn.textContent = 'Copiar texto'), 1800);
+    } catch {
+      btn.textContent = 'Error al copiar';
+    }
+  });
+
+  document.getElementById('pg-download')?.addEventListener('click', () => {
+    const blob = new Blob([pgOut?.textContent || ''], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'propuesta-comercial-webgae.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('pg-print')?.addEventListener('click', () => window.print());
+  renderProposal();
+</script>

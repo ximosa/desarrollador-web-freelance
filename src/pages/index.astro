@@ -1,16 +1,392 @@
 ---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { COURSE_INFO, MODULES, TOTAL_LESSONS, TOTAL_MODULES } from '../data/course';
+import { withBase } from '../lib/url';
+import heroStudio from '../assets/images/hero_academy_studio_1798547558132.jpg';
+import labDesk from '../assets/images/lab_freelance_desk_1798547559089.jpg';
+import restaurantCase from '../assets/images/case_restaurant_site_1798547558504.jpg';
+import clinicCase from '../assets/images/case_clinic_site_1798547559298.jpg';
+
+const firstLessonHref = withBase(
+  `/modulos/${MODULES[0].slug}/${MODULES[0].lessons[0].slug}`
+);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout
+  title="Cómo trabajar como diseñador y desarrollador web freelance · Academia Webgae"
+  description="Curso práctico gratuito de Academia Webgae (Webgae.com): 11 módulos, 6 simuladores interactivos, 10 plantillas editables y proyecto final real."
+  active="inicio"
+  canonicalPath="/"
+  schemaType="Course"
+>
+  <!-- Hero editorial en 2 columnas equilibradas -->
+  <section class="border-b border-line bg-surface">
+    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+      <div class="grid gap-10 lg:grid-cols-12 items-stretch">
+        <div class="lg:col-span-7 flex flex-col justify-center">
+          <p class="text-sm font-medium text-muted">
+            Una formación de <a href="https://webgae.com" target="_blank" rel="noopener noreferrer" class="font-semibold text-accent hover:underline underline-offset-4">Webgae.com</a> · Academia Webgae
+          </p>
+          <h1 class="mt-4 font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl leading-[1.08]">
+            Cómo trabajar como diseñador y desarrollador web freelance
+          </h1>
+          <p class="mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-body">
+            {COURSE_INFO.subtitle}
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a
+              href={firstLessonHref}
+              id="hero-start-btn"
+              class="inline-flex items-center justify-center rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover whitespace-nowrap"
+            >
+              Empezar por el módulo 01
+            </a>
+            <a
+              href={withBase('/laboratorio')}
+              class="inline-flex items-center justify-center rounded-lg border border-line bg-surface px-6 py-3 text-sm font-semibold text-ink transition-colors hover:border-slate-300 hover:bg-canvas whitespace-nowrap"
+            >
+              Abrir Laboratorio Freelance
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="relative h-full min-h-[280px] overflow-hidden rounded-2xl border border-line bg-slate-100">
+            <Image
+              src={heroStudio}
+              alt="Escritorio de estudio de diseño y desarrollo web freelance con portátil, bocetos de maquetación y luz natural"
+              class="h-full w-full object-cover"
+              loading="eager"
+              width={960}
+              height={540}
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Franja cuantitativa de ancho completo -->
+      <div class="mt-12 grid grid-cols-2 gap-6 border-t border-line pt-8 md:grid-cols-4">
+        <div>
+          <p class="font-display text-3xl font-bold text-ink tabular-nums">{TOTAL_MODULES}</p>
+          <p class="mt-1 text-sm text-muted">Módulos completos</p>
+        </div>
+        <div>
+          <p class="font-display text-3xl font-bold text-ink tabular-nums">{TOTAL_LESSONS}</p>
+          <p class="mt-1 text-sm text-muted">Lecciones prácticas</p>
+        </div>
+        <div>
+          <p class="font-display text-3xl font-bold text-ink tabular-nums">10</p>
+          <p class="mt-1 text-sm text-muted">Simuladores y herramientas</p>
+        </div>
+        <div>
+          <p class="font-display text-3xl font-bold text-ink tabular-nums">21</p>
+          <p class="mt-1 text-sm text-muted">Plantillas editables</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel de progreso del alumno -->
+  <section id="panel-progreso" class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+    <div class="rounded-2xl border border-line bg-surface p-6 sm:p-8">
+      <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div class="flex-1">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-muted">
+            <span>Tu progreso en Academia Webgae</span>
+            <span aria-hidden="true">·</span>
+            <span>Guardado automáticamente en tu navegador</span>
+          </div>
+          <h2 class="mt-1.5 font-display text-2xl font-bold text-ink">
+            <span id="dash-completed" class="tabular-nums">0</span> de <span class="tabular-nums">{TOTAL_LESSONS}</span> lecciones completadas (<span id="dash-percent" class="tabular-nums">0 %</span>)
+          </h2>
+          <div class="mt-4 h-2.5 w-full max-w-xl overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dash-progressbar">
+            <div id="dash-progress-fill" class="h-full bg-accent transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p id="dash-last-lesson" class="mt-3 text-sm text-muted">
+            Todavía no has marcado ninguna lección. Empieza cuando quieras por el Módulo 01.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <a
+            href={firstLessonHref}
+            id="dash-continue-btn"
+            class="inline-flex items-center justify-center rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover whitespace-nowrap"
+          >
+            Empezar ahora
+          </a>
+          <button
+            type="button"
+            id="dash-reset-btn"
+            class="inline-flex items-center justify-center rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium text-body hover:text-ink hover:bg-canvas transition-colors whitespace-nowrap cursor-pointer"
+          >
+            Reiniciar progreso
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Plan de estudios: 11 módulos -->
+  <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 class="font-display text-3xl font-bold tracking-tight text-ink">Plan de estudios completo</h2>
+        <p class="mt-2 max-w-2xl text-base text-body">
+          Desde decidir qué servicios ofrecer hasta presupuestar en euros, gestionar revisiones, publicar webs y consolidar ingresos mensuales.
+        </p>
+      </div>
+      <a
+        href={withBase('/modulos')}
+        class="text-sm font-semibold text-accent underline underline-offset-4 hover:text-accent-hover whitespace-nowrap"
+      >
+        Ver temario y buscador
+      </a>
+    </div>
+
+    <div class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {MODULES.map((mod) => (
+        <a
+          href={withBase(`/modulos/${mod.slug}`)}
+          data-module-card={mod.slug}
+          data-lesson-ids={JSON.stringify(mod.lessons.map((l) => `${mod.slug}/${l.slug}`))}
+          class="group flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 transition-colors hover:border-accent"
+        >
+          <div>
+            <div class="flex items-center gap-2 text-xs font-medium text-muted">
+              <span class="font-mono text-ink font-semibold tabular-nums">Módulo {mod.number}</span>
+              <span aria-hidden="true">·</span>
+              <span>{mod.phase}</span>
+              <span aria-hidden="true">·</span>
+              <span>{mod.lessons.length} lecciones</span>
+            </div>
+            <h3 class="mt-3 font-display text-xl font-bold text-ink group-hover:text-accent transition-colors">
+              {mod.title}
+            </h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-body">
+              {mod.description}
+            </p>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-line">
+            <div class="flex items-center justify-between text-xs text-muted">
+              <span>{mod.estimatedTime} · {mod.level}</span>
+              <span class="mod-progress-text font-mono tabular-nums text-ink">0/{mod.lessons.length}</span>
+            </div>
+            <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div class="mod-progress-fill h-full bg-done transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Laboratorio Freelance y Recursos -->
+  <section class="border-t border-line bg-surface py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid gap-10 lg:grid-cols-12 items-stretch">
+        <div class="lg:col-span-6 overflow-hidden rounded-2xl border border-line bg-slate-100">
+          <Image
+            src={labDesk}
+            alt="Mesa de planificación de proyectos web con cronograma, notas y portátil"
+            class="h-full w-full object-cover min-h-[260px]"
+            width={880}
+            height={495}
+          />
+        </div>
+
+        <div class="lg:col-span-6 flex flex-col justify-center space-y-6">
+          <div>
+            <p class="text-xs font-medium text-muted">Práctica sin backend · 100 % en tu navegador</p>
+            <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-ink">
+              Laboratorio Freelance interactivo
+            </h2>
+            <p class="mt-3 text-base leading-relaxed text-body">
+              Antes de enfrentarte a un cliente real, entrena en seis herramientas prácticas: calculadora de presupuestos, rentabilidad freelance, generador de propuestas, simulador de reuniones, gestor de fases y calculadora de mantenimiento mensual.
+            </p>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2 text-sm">
+            <a href={withBase('/laboratorio#presupuestos')} class="rounded-xl border border-line bg-canvas p-4 hover:border-accent transition-colors">
+              <p class="font-semibold text-ink">Presupuestos web</p>
+              <p class="mt-1 text-xs text-muted">Horas, tarifa, revisiones y margen</p>
+            </a>
+            <a href={withBase('/laboratorio#rentabilidad')} class="rounded-xl border border-line bg-canvas p-4 hover:border-accent transition-colors">
+              <p class="font-semibold text-ink">Rentabilidad freelance</p>
+              <p class="mt-1 text-xs text-muted">Facturación necesaria y tarifa base</p>
+            </a>
+            <a href={withBase('/laboratorio#propuestas')} class="rounded-xl border border-line bg-canvas p-4 hover:border-accent transition-colors">
+              <p class="font-semibold text-ink">Generador de propuestas</p>
+              <p class="mt-1 text-xs text-muted">Copiar, descargar o imprimir PDF</p>
+            </a>
+            <a href={withBase('/laboratorio#reuniones')} class="rounded-xl border border-line bg-canvas p-4 hover:border-accent transition-colors">
+              <p class="font-semibold text-ink">Simulador de reuniones</p>
+              <p class="mt-1 text-xs text-muted">4 escenarios reales con feedback</p>
+            </a>
+          </div>
+
+          <div>
+            <a
+              href={withBase('/laboratorio')}
+              class="inline-flex items-center justify-center rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover whitespace-nowrap"
+            >
+              Entrar al laboratorio completo
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Casos prácticos y Proyecto Final -->
+  <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <div class="grid gap-8 lg:grid-cols-2">
+      <article class="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
+        <div class="aspect-[16/9] overflow-hidden bg-slate-100">
+          <Image
+            src={restaurantCase}
+            alt="Interior de restaurante mediterráneo moderno usado en el caso práctico final del curso"
+            class="h-full w-full object-cover"
+            width={760}
+            height={428}
+          />
+        </div>
+        <div class="flex flex-1 flex-col justify-between p-6 sm:p-8">
+          <div>
+            <p class="text-xs font-medium text-muted">Proyecto final guiado · 10 fases evaluables</p>
+            <h2 class="mt-2 font-display text-2xl font-bold text-ink">
+              Caso completo: Restaurante Brasa Oliva
+            </h2>
+            <p class="mt-3 text-sm sm:text-base leading-relaxed text-body">
+              Simula de principio a fin el encargo de un restaurante en Valencia: análisis de necesidades, briefing, propuesta, presupuesto, calendario, revisiones, entrega y mantenimiento.
+            </p>
+          </div>
+          <div class="mt-6">
+            <a
+              href={withBase('/proyecto-final')}
+              class="inline-flex items-center justify-center rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover whitespace-nowrap"
+            >
+              Abrir proyecto final
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <article class="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
+        <div class="aspect-[16/9] overflow-hidden bg-slate-100">
+          <Image
+            src={clinicCase}
+            alt="Recepción de clínica moderna utilizada en ejemplos de presupuestos y casos de estudio"
+            class="h-full w-full object-cover"
+            width={760}
+            height={428}
+          />
+        </div>
+        <div class="flex flex-1 flex-col justify-between p-6 sm:p-8">
+          <div>
+            <p class="text-xs font-medium text-muted">Biblioteca práctica y Kit de administración</p>
+            <h2 class="mt-2 font-display text-2xl font-bold text-ink">
+              21 plantillas listas para tus clientes
+            </h2>
+            <p class="mt-3 text-sm sm:text-base leading-relaxed text-body">
+              Incluye briefing, propuestas, presupuestos, modelos educativos de contrato, control de ingresos y gastos, registro de facturas, aceptación de trabajos, RGPD y licencias.
+            </p>
+          </div>
+          <div class="mt-6">
+            <a
+              href={withBase('/recursos')}
+              class="inline-flex items-center justify-center rounded-lg border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent whitespace-nowrap"
+            >
+              Explorar recursos descargables
+            </a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ totalLessons: TOTAL_LESSONS, firstLessonHref }}>
+  const STORAGE_KEY = 'webgae_freelance_progress_v1';
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : { completed: [], lastLesson: null };
+    } catch {
+      return { completed: [], lastLesson: null };
+    }
+  }
+
+  function renderDashboard() {
+    const data = loadProgress();
+    const completed = Array.isArray(data.completed) ? data.completed : [];
+    const doneCount = completed.length;
+    const pct = totalLessons > 0 ? Math.round((doneCount / totalLessons) * 100) : 0;
+
+    const compEl = document.getElementById('dash-completed');
+    const pctEl = document.getElementById('dash-percent');
+    const fillEl = document.getElementById('dash-progress-fill');
+    const barEl = document.getElementById('dash-progressbar');
+    const lastEl = document.getElementById('dash-last-lesson');
+    const contBtn = document.getElementById('dash-continue-btn');
+    const heroBtn = document.getElementById('hero-start-btn');
+
+    if (compEl) compEl.textContent = String(doneCount);
+    if (pctEl) pctEl.textContent = `${pct} %`;
+    if (fillEl) fillEl.style.width = `${pct}%`;
+    if (barEl) barEl.setAttribute('aria-valuenow', String(pct));
+
+    if (data.lastLesson?.title && data.lastLesson?.href) {
+      if (lastEl) lastEl.textContent = `Última lección visitada: ${data.lastLesson.title}`;
+      if (contBtn) {
+        contBtn.textContent = 'Continuar última lección';
+        contBtn.setAttribute('href', data.lastLesson.href);
+      }
+      if (heroBtn) {
+        heroBtn.textContent = 'Continuar formación';
+        heroBtn.setAttribute('href', data.lastLesson.href);
+      }
+    } else if (lastEl && contBtn && heroBtn) {
+      lastEl.textContent = 'Todavía no has marcado ninguna lección. Empieza cuando quieras por el Módulo 01.';
+      contBtn.textContent = 'Empezar ahora';
+      contBtn.setAttribute('href', firstLessonHref);
+      heroBtn.textContent = 'Empezar por el módulo 01';
+      heroBtn.setAttribute('href', firstLessonHref);
+    }
+
+    document.querySelectorAll('[data-module-card]').forEach((card) => {
+      const idsRaw = card.getAttribute('data-lesson-ids') || '[]';
+      const ids = JSON.parse(idsRaw);
+      const modDone = ids.filter((id) => completed.includes(id)).length;
+      const modPct = ids.length > 0 ? Math.round((modDone / ids.length) * 100) : 0;
+      const txt = card.querySelector('.mod-progress-text');
+      const fill = card.querySelector('.mod-progress-fill');
+      if (txt) txt.textContent = `${modDone}/${ids.length}`;
+      if (fill) fill.style.width = `${modPct}%`;
+    });
+  }
+
+  document.getElementById('dash-reset-btn')?.addEventListener('click', () => {
+    const confirmReset = document.getElementById('dash-reset-btn');
+    if (confirmReset?.dataset.confirming !== 'true') {
+      if (confirmReset) {
+        confirmReset.dataset.confirming = 'true';
+        confirmReset.textContent = 'Confirmar reinicio';
+        setTimeout(() => {
+          confirmReset.dataset.confirming = 'false';
+          confirmReset.textContent = 'Reiniciar progreso';
+        }, 4000);
+      }
+      return;
+    }
+    localStorage.removeItem(STORAGE_KEY);
+    confirmReset.dataset.confirming = 'false';
+    confirmReset.textContent = 'Reiniciar progreso';
+    renderDashboard();
+  });
+
+  renderDashboard();
+</script>

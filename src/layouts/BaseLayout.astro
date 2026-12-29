@@ -1,0 +1,117 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { withBase } from '../lib/url';
+
+interface Props {
+  title: string;
+  description: string;
+  active?: 'inicio' | 'modulos' | 'laboratorio' | 'recursos' | 'proyecto';
+  canonicalPath?: string;
+  schemaType?: 'Course' | 'WebPage';
+}
+
+const {
+  title,
+  description,
+  active = 'inicio',
+  canonicalPath = '/',
+  schemaType = 'WebPage',
+} = Astro.props;
+
+const fullTitle = title.includes('Academia Webgae')
+  ? title
+  : `${title} · Academia Webgae`;
+
+const siteUrl = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://webgae.com';
+const canonicalUrl = `${siteUrl}${withBase(canonicalPath)}`;
+
+const jsonLd =
+  schemaType === 'Course'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'Course',
+        name: 'Cómo trabajar como diseñador y desarrollador web freelance',
+        description:
+          'Formación práctica de Academia Webgae (Webgae.com) para aprender a captar clientes, presupuestar proyectos, gestionar revisiones, entregar webs y crear ingresos recurrentes.',
+        inLanguage: 'es-ES',
+        isAccessibleForFree: true,
+        url: canonicalUrl,
+        provider: {
+          '@type': 'Organization',
+          name: 'Academia Webgae',
+          sameAs: 'https://webgae.com',
+        },
+        educationalLevel: 'Beginner to Intermediate',
+      }
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: fullTitle,
+        description,
+        inLanguage: 'es-ES',
+        url: canonicalUrl,
+        isPartOf: {
+          '@type': 'Course',
+          name: 'Cómo trabajar como diseñador y desarrollador web freelance',
+          provider: {
+            '@type': 'Organization',
+            name: 'Academia Webgae',
+            sameAs: 'https://webgae.com',
+          },
+        },
+      };
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="icon" href={withBase('/favicon.ico')} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Academia Webgae — Webgae.com" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content="Academia Webgae" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body class="bg-canvas text-ink antialiased">
+    <a
+      href="#contenido-principal"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+    >
+      Saltar al contenido principal
+    </a>
+
+    <Header active={active} />
+
+    <main id="contenido-principal" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer />
+  </body>
+</html>

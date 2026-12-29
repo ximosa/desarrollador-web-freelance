@@ -1,0 +1,271 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { FINAL_PROJECT_CASE, FINAL_PROJECT_STAGES, FINAL_RUBRIC } from '../../data/final-project';
+import restaurantCase from '../../assets/images/case_restaurant_site_1798547558504.jpg';
+---
+
+<BaseLayout
+  title="Proyecto final: caso práctico completo · Academia Webgae"
+  description="Simula la gestión integral de un cliente real (Restaurante Brasa Oliva) en 10 fases prácticas con autoevaluación por rúbrica y guardado local."
+  active="proyecto"
+  canonicalPath="/proyecto-final"
+>
+  <section class="border-b border-line bg-surface">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div class="grid gap-10 lg:grid-cols-12 items-stretch">
+        <div class="lg:col-span-7 flex flex-col justify-center">
+          <p class="text-xs font-medium text-muted">Proyecto final · {FINAL_PROJECT_STAGES.length} fases prácticas · Guardado automático</p>
+          <h1 class="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            Caso práctico: {FINAL_PROJECT_CASE.clientName}
+          </h1>
+          <p class="mt-2 text-sm font-medium text-muted">
+            {FINAL_PROJECT_CASE.sector} · {FINAL_PROJECT_CASE.location}
+          </p>
+          <p class="mt-4 text-base leading-relaxed text-body">
+            {FINAL_PROJECT_CASE.currentSituation}
+          </p>
+
+          <div class="mt-6 grid gap-6 sm:grid-cols-2 border-t border-line pt-5 text-sm">
+            <div>
+              <h2 class="font-semibold text-ink">Objetivos del cliente</h2>
+              <ul class="mt-2 space-y-1.5 list-disc pl-4 text-body marker:text-accent">
+                {FINAL_PROJECT_CASE.goals.map((g) => <li>{g}</li>)}
+              </ul>
+            </div>
+            <div>
+              <h2 class="font-semibold text-ink">Condiciones y límites</h2>
+              <ul class="mt-2 space-y-1.5 list-disc pl-4 text-body marker:text-accent">
+                {FINAL_PROJECT_CASE.constraints.map((c) => <li>{c}</li>)}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="h-full min-h-[260px] overflow-hidden rounded-2xl border border-line bg-slate-100">
+            <Image
+              src={restaurantCase}
+              alt="Restaurante mediterráneo Brasa Oliva en Valencia"
+              class="h-full w-full object-cover"
+              width={780}
+              height={520}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Resumen y acciones de exportación -->
+  <section class="mx-auto max-w-5xl px-4 pt-10 sm:px-6 lg:px-8 no-print">
+    <div class="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p class="text-xs font-medium text-muted">Estado de tu dossier de proyecto</p>
+        <p class="mt-1 font-display text-xl font-bold text-ink tabular-nums">
+          <span id="fp-completed-count">0</span> de {FINAL_PROJECT_STAGES.length} fases completadas
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" id="fp-export" class="rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-hover transition-colors whitespace-nowrap cursor-pointer">
+          Descargar dossier .md
+        </button>
+        <button type="button" id="fp-print" class="rounded-lg border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink hover:bg-canvas transition-colors whitespace-nowrap cursor-pointer">
+          Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 fases prácticas -->
+  <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
+    {FINAL_PROJECT_STAGES.map((stage) => (
+      <article class="rounded-2xl border border-line bg-surface p-6 sm:p-8 print-area">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p class="font-mono text-xs font-semibold text-accent">Fase {stage.number}</p>
+            <h2 class="mt-1 font-display text-2xl font-bold text-ink">{stage.title}</h2>
+            <p class="mt-1.5 text-sm text-body">{stage.objective}</p>
+          </div>
+          <label class="inline-flex items-center gap-2 rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-semibold text-ink cursor-pointer no-print">
+            <input type="checkbox" class="fp-done-check accent-done" data-stage-done={stage.id} />
+            Fase completada
+          </label>
+        </div>
+
+        <ul class="mt-4 space-y-1.5 list-disc pl-5 text-sm text-body marker:text-accent">
+          {stage.guidance.map((g) => <li>{g}</li>)}
+        </ul>
+
+        <div class="mt-4 rounded-xl bg-canvas border border-line p-4 text-xs sm:text-sm text-body">
+          <strong class="text-ink">Referencia orientativa: </strong>
+          {stage.exampleSnippet}
+        </div>
+
+        <div class="mt-5">
+          <label for={`fp-input-${stage.id}`} class="block text-xs font-semibold text-ink">
+            {stage.promptQuestion}
+          </label>
+          <textarea
+            id={`fp-input-${stage.id}`}
+            data-stage-input={stage.id}
+            rows="4"
+            placeholder="Redacta aquí tu entregable para Restaurante Brasa Oliva…"
+            class="mt-2 w-full rounded-xl border border-line bg-surface p-3.5 text-sm leading-relaxed text-ink placeholder:text-muted focus:border-accent"
+          ></textarea>
+          <p class="mt-1.5 text-xs text-muted">Criterio de revisión: {stage.checkpoint}</p>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <!-- Rúbrica interactiva de autoevaluación -->
+  <section class="mx-auto max-w-5xl px-4 pb-16 sm:px-6 lg:px-8">
+    <div class="rounded-2xl border border-line bg-surface p-6 sm:p-8">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+        <div>
+          <p class="text-xs font-medium text-muted">Autoevaluación del proyecto final</p>
+          <h2 class="mt-1 font-display text-2xl font-bold text-ink">Rúbrica de valoración</h2>
+          <p class="mt-1 text-sm text-body">Evalúa con honestidad tu dossier marcando el nivel alcanzado en cada criterio.</p>
+        </div>
+        <div class="text-right">
+          <p class="text-xs text-muted">Puntuación orientativa</p>
+          <p id="rubric-score" class="font-display text-3xl font-bold text-accent tabular-nums">0 / 100</p>
+        </div>
+      </div>
+
+      <div class="mt-6 space-y-6">
+        {FINAL_RUBRIC.map((crit) => (
+          <div class="border-b border-line pb-5 last:border-b-0 last:pb-0">
+            <div class="flex items-center justify-between gap-4">
+              <h3 class="font-display text-base font-bold text-ink">{crit.area}</h3>
+              <span class="font-mono text-xs text-muted tabular-nums">Peso: {crit.weight} %</span>
+            </div>
+            <div class="mt-3 grid gap-3 sm:grid-cols-3">
+              {crit.levels.map((lvl) => (
+                <label class="flex items-start gap-2.5 rounded-xl border border-line p-3.5 text-xs leading-relaxed text-body hover:border-accent cursor-pointer transition-colors">
+                  <input
+                    type="radio"
+                    name={crit.id}
+                    value={lvl.points}
+                    data-weight={crit.weight}
+                    class="rubric-radio mt-0.5 accent-accent"
+                  />
+                  <span>
+                    <strong class="block text-ink">{lvl.label} ({lvl.points}/3)</strong>
+                    <span class="mt-0.5 block">{lvl.description}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ stages: FINAL_PROJECT_STAGES.map((s) => ({ id: s.id, number: s.number, title: s.title })) }}>
+  const FP_KEY = 'webgae_final_project_v1';
+
+  function loadFP() {
+    try {
+      return JSON.parse(localStorage.getItem(FP_KEY) || '{"texts":{},"done":[],"rubric":{}}');
+    } catch {
+      return { texts: {}, done: [], rubric: {} };
+    }
+  }
+
+  function saveFP(data) {
+    try {
+      localStorage.setItem(FP_KEY, JSON.stringify(data));
+    } catch {
+      // ignore
+    }
+  }
+
+  function updateCount() {
+    const data = loadFP();
+    const count = Array.isArray(data.done) ? data.done.length : 0;
+    const el = document.getElementById('fp-completed-count');
+    if (el) el.textContent = String(count);
+  }
+
+  function updateRubricScore() {
+    let total = 0;
+    document.querySelectorAll('.rubric-radio:checked').forEach((radio) => {
+      const pts = Number(radio.value || 0);
+      const weight = Number(radio.getAttribute('data-weight') || 0);
+      total += (pts / 3) * weight;
+    });
+    const el = document.getElementById('rubric-score');
+    if (el) el.textContent = `${Math.round(total)} / 100`;
+  }
+
+  const initial = loadFP();
+  document.querySelectorAll('[data-stage-input]').forEach((ta) => {
+    const id = ta.getAttribute('data-stage-input');
+    if (id && initial.texts?.[id]) ta.value = initial.texts[id];
+    ta.addEventListener('input', () => {
+      const data = loadFP();
+      data.texts = data.texts || {};
+      data.texts[id] = ta.value;
+      saveFP(data);
+    });
+  });
+
+  document.querySelectorAll('[data-stage-done]').forEach((cb) => {
+    const id = cb.getAttribute('data-stage-done');
+    if (id && Array.isArray(initial.done) && initial.done.includes(id)) {
+      cb.checked = true;
+    }
+    cb.addEventListener('change', () => {
+      const data = loadFP();
+      data.done = Array.isArray(data.done) ? data.done : [];
+      if (cb.checked && !data.done.includes(id)) data.done.push(id);
+      if (!cb.checked) data.done = data.done.filter((x) => x !== id);
+      saveFP(data);
+      updateCount();
+    });
+  });
+
+  document.querySelectorAll('.rubric-radio').forEach((radio) => {
+    const name = radio.getAttribute('name');
+    if (name && String(initial.rubric?.[name]) === radio.value) {
+      radio.checked = true;
+    }
+    radio.addEventListener('change', () => {
+      const data = loadFP();
+      data.rubric = data.rubric || {};
+      data.rubric[name] = radio.value;
+      saveFP(data);
+      updateRubricScore();
+    });
+  });
+
+  document.getElementById('fp-export')?.addEventListener('click', () => {
+    const data = loadFP();
+    const lines = [
+      '# Dossier de Proyecto Final — Restaurante Brasa Oliva',
+      'Academia Webgae · Webgae.com',
+      '',
+      ...stages.flatMap((s) => [
+        `## Fase ${s.number}: ${s.title}`,
+        data.texts?.[s.id] || '(Sin completar todavía)',
+        ''
+      ])
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'dossier-proyecto-final-brasa-oliva-webgae.md';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('fp-print')?.addEventListener('click', () => window.print());
+
+  updateCount();
+  updateRubricScore();
+</script>

@@ -1,0 +1,149 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { RESOURCE_TEMPLATES } from '../../data/resources';
+
+const categories = ['Todas', ...Array.from(new Set(RESOURCE_TEMPLATES.map((r) => r.category)))];
+---
+
+<BaseLayout
+  title="Recursos y plantillas descargables · Academia Webgae"
+  description="Diez plantillas editables para trabajar como diseñador y desarrollador web freelance: briefing, propuesta, presupuesto, contrato educativo, checklist y mantenimiento."
+  active="recursos"
+  canonicalPath="/recursos"
+>
+  <section class="border-b border-line bg-surface no-print">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <p class="text-xs font-medium text-muted">Biblioteca práctica · {RESOURCE_TEMPLATES.length} plantillas editables y descargables</p>
+      <h1 class="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        Recursos descargables
+      </h1>
+      <p class="mt-3 max-w-2xl text-base text-body">
+        Edita cualquier plantilla directamente en el navegador antes de copiarla, imprimirla o descargarla como archivo Markdown/texto listo para usar con tus clientes.
+      </p>
+
+      <div class="mt-7 flex flex-wrap gap-1.5 rounded-xl border border-line bg-canvas p-1.5 inline-flex" role="tablist" aria-label="Filtrar plantillas">
+        {categories.map((cat, idx) => (
+          <button
+            type="button"
+            data-res-filter={cat}
+            class={`res-filter-btn rounded-lg px-3.5 py-2 text-xs transition-colors whitespace-nowrap cursor-pointer ${
+              idx === 0 ? 'bg-surface font-semibold text-ink shadow-xs' : 'font-medium text-body hover:text-ink'
+            }`}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="space-y-8">
+      {RESOURCE_TEMPLATES.map((tpl) => (
+        <article
+          data-res-card
+          data-res-cat={tpl.category}
+          class="rounded-2xl border border-line bg-surface overflow-hidden"
+        >
+          <div class="flex flex-col gap-4 border-b border-line bg-canvas p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
+            <div class="max-w-2xl">
+              <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-muted">
+                <span>{tpl.category}</span>
+                <span aria-hidden="true">·</span>
+                <span>{tpl.format}</span>
+              </div>
+              <h2 class="mt-1 font-display text-xl font-bold text-ink">{tpl.title}</h2>
+              <p class="mt-1.5 text-sm text-body">{tpl.description}</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0 no-print">
+              <button
+                type="button"
+                data-copy-res={tpl.id}
+                class="res-copy-btn rounded-lg border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:border-accent hover:text-accent transition-colors whitespace-nowrap cursor-pointer"
+              >
+                Copiar
+              </button>
+              <button
+                type="button"
+                data-dl-res={tpl.id}
+                data-dl-name={tpl.filename}
+                class="res-dl-btn rounded-lg bg-accent px-3.5 py-2 text-xs font-semibold text-white hover:bg-accent-hover transition-colors whitespace-nowrap cursor-pointer"
+              >
+                Descargar
+              </button>
+            </div>
+          </div>
+
+          {tpl.legalNotice && (
+            <div role="note" class="border-b border-amber-200 bg-caution-soft px-5 py-3 text-xs leading-relaxed text-body sm:px-6">
+              <strong class="text-caution">Aviso legal educativo:</strong> {tpl.legalNotice}
+            </div>
+          )}
+
+          <div class="p-5 sm:p-6">
+            <label for={`textarea-${tpl.id}`} class="sr-only">Editar {tpl.title}</label>
+            <textarea
+              id={`textarea-${tpl.id}`}
+              rows="12"
+              class="w-full rounded-xl border border-line bg-surface p-4 font-mono text-xs sm:text-sm leading-relaxed text-body focus:border-accent"
+            >{tpl.content}</textarea>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const filterBtns = document.querySelectorAll('.res-filter-btn');
+  const cards = document.querySelectorAll('[data-res-card]');
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.getAttribute('data-res-filter') || 'Todas';
+      filterBtns.forEach((b) => {
+        b.classList.remove('bg-surface', 'font-semibold', 'text-ink', 'shadow-xs');
+        b.classList.add('font-medium', 'text-body');
+      });
+      btn.classList.add('bg-surface', 'font-semibold', 'text-ink', 'shadow-xs');
+      btn.classList.remove('font-medium', 'text-body');
+
+      cards.forEach((c) => {
+        const cardCat = c.getAttribute('data-res-cat') || '';
+        c.classList.toggle('hidden', cat !== 'Todas' && cardCat !== cat);
+      });
+    });
+  });
+
+  document.querySelectorAll('.res-copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-copy-res');
+      const ta = document.getElementById(`textarea-${id}`) as HTMLTextAreaElement | null;
+      if (!ta) return;
+      try {
+        await navigator.clipboard.writeText(ta.value);
+        btn.textContent = 'Copiado';
+        setTimeout(() => (btn.textContent = 'Copiar'), 1800);
+      } catch {
+        btn.textContent = 'Error';
+      }
+    });
+  });
+
+  document.querySelectorAll('.res-dl-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-dl-res');
+      const filename = btn.getAttribute('data-dl-name') || 'plantilla-webgae.md';
+      const ta = document.getElementById(`textarea-${id}`) as HTMLTextAreaElement | null;
+      if (!ta) return;
+      const blob = new Blob([ta.value], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  });
+</script>

@@ -1,0 +1,157 @@
+<section id="sim-registro-facturas" class="lab-panel hidden space-y-6">
+  <div class="rounded-2xl border border-line bg-surface p-6 sm:p-8 space-y-5">
+    <div>
+      <h2 class="font-display text-2xl font-bold text-ink">Registro de facturas (educativo)</h2>
+      <p class="mt-2 max-w-3xl text-sm text-body">
+        Practica el control de facturas emitidas, vencimientos y estados de cobro en tu navegador. Los datos se guardan localmente en <code class="font-mono text-xs">localStorage</code>.
+      </p>
+    </div>
+
+    <div role="note" class="rounded-xl border border-amber-200 bg-caution-soft p-4 text-xs leading-relaxed text-body">
+      <strong class="text-caution">Aviso importante:</strong> esta herramienta es exclusivamente educativa. NO es un programa oficial de facturación ni sustituye un software que cumpla las obligaciones legales o de facturación verificable aplicables en España.
+    </div>
+
+    <form id="inv-form" class="grid gap-3 sm:grid-cols-6 items-end pt-2">
+      <div>
+        <label for="inv-num" class="block text-xs font-semibold text-ink">Nº factura</label>
+        <input id="inv-num" type="text" required placeholder="2026-004" class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm font-mono text-ink" />
+      </div>
+      <div class="sm:col-span-2">
+        <label for="inv-client" class="block text-xs font-semibold text-ink">Cliente</label>
+        <input id="inv-client" type="text" required placeholder="Clínica Sonrisa Clara" class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm text-ink" />
+      </div>
+      <div>
+        <label for="inv-amount" class="block text-xs font-semibold text-ink">Base (€)</label>
+        <input id="inv-amount" type="number" required min="1" step="0.01" placeholder="850" class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm font-mono tabular-nums text-ink" />
+      </div>
+      <div>
+        <label for="inv-due" class="block text-xs font-semibold text-ink">Vencimiento</label>
+        <input id="inv-due" type="date" required class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm text-ink" />
+      </div>
+      <button type="submit" class="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover transition-colors whitespace-nowrap cursor-pointer">
+        Añadir factura
+      </button>
+    </form>
+
+    <div class="grid gap-4 sm:grid-cols-3 pt-2">
+      <div class="rounded-xl bg-canvas p-4 border border-line">
+        <p class="text-xs text-muted">Total cobrado (base)</p>
+        <p id="inv-total-paid" class="mt-1 font-display text-2xl font-bold text-done tabular-nums">0 €</p>
+      </div>
+      <div class="rounded-xl bg-canvas p-4 border border-line">
+        <p class="text-xs text-muted">Total pendiente (base)</p>
+        <p id="inv-total-pending" class="mt-1 font-display text-2xl font-bold text-caution tabular-nums">0 €</p>
+      </div>
+      <div class="rounded-xl bg-canvas p-4 border border-line">
+        <p class="text-xs text-muted">Facturas registradas</p>
+        <p id="inv-total-count" class="mt-1 font-display text-2xl font-bold text-ink tabular-nums">0</p>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-line">
+      <table class="w-full min-w-[620px] border-collapse text-left text-sm">
+        <thead>
+          <tr class="border-b border-line bg-canvas">
+            <th class="px-4 py-3 font-semibold text-ink">Número</th>
+            <th class="px-4 py-3 font-semibold text-ink">Cliente</th>
+            <th class="px-4 py-3 font-semibold text-ink">Base (€)</th>
+            <th class="px-4 py-3 font-semibold text-ink">Vencimiento</th>
+            <th class="px-4 py-3 font-semibold text-ink">Estado</th>
+            <th class="px-4 py-3 font-semibold text-ink text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="inv-tbody" class="divide-y divide-line"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+  const INV_KEY = 'webgae_invoice_register_edu_v1';
+  interface InvRow { id: string; num: string; client: string; amount: number; due: string; paid: boolean; }
+
+  const seed: InvRow[] = [
+    { id: 's1', num: '2026-001', client: 'Restaurante Brasa Oliva (ejemplo)', amount: 700, due: '2026-04-10', paid: true },
+    { id: 's2', num: '2026-002', client: 'Clínica Fisioterapia Alborada (ejemplo)', amount: 950, due: '2026-05-05', paid: false },
+  ];
+
+  function loadInv(): InvRow[] {
+    try {
+      const raw = localStorage.getItem(INV_KEY);
+      return raw ? JSON.parse(raw) : seed;
+    } catch {
+      return seed;
+    }
+  }
+  function saveInv(rows: InvRow[]) {
+    try { localStorage.setItem(INV_KEY, JSON.stringify(rows)); } catch {}
+  }
+
+  function renderInv() {
+    const rows = loadInv();
+    const tbody = document.getElementById('inv-tbody');
+    if (!tbody) return;
+
+    let paidSum = 0;
+    let pendingSum = 0;
+    tbody.innerHTML = '';
+
+    rows.forEach((r) => {
+      if (r.paid) paidSum += r.amount;
+      else pendingSum += r.amount;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="px-4 py-3 font-mono text-xs font-semibold text-ink">${r.num}</td>
+        <td class="px-4 py-3 text-body">${r.client}</td>
+        <td class="px-4 py-3 font-mono tabular-nums text-ink">${r.amount.toLocaleString('es-ES')} €</td>
+        <td class="px-4 py-3 text-xs text-muted tabular-nums">${r.due}</td>
+        <td class="px-4 py-3 text-xs font-semibold ${r.paid ? 'text-done' : 'text-caution'}">${r.paid ? 'Cobrada' : 'Pendiente'}</td>
+        <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+          <button type="button" data-toggle="${r.id}" class="text-xs font-semibold text-accent hover:underline cursor-pointer">${r.paid ? 'Marcar pendiente' : 'Marcar cobrada'}</button>
+          <button type="button" data-del="${r.id}" class="text-xs text-muted hover:text-red-700 cursor-pointer">Quitar</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    (document.getElementById('inv-total-paid')!).textContent = `${Math.round(paidSum).toLocaleString('es-ES')} €`;
+    (document.getElementById('inv-total-pending')!).textContent = `${Math.round(pendingSum).toLocaleString('es-ES')} €`;
+    (document.getElementById('inv-total-count')!).textContent = String(rows.length);
+
+    tbody.querySelectorAll('[data-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-toggle');
+        const next = loadInv().map((x) => (x.id === id ? { ...x, paid: !x.paid } : x));
+        saveInv(next);
+        renderInv();
+      });
+    });
+
+    tbody.querySelectorAll('[data-del]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-del');
+        const next = loadInv().filter((x) => x.id !== id);
+        saveInv(next);
+        renderInv();
+      });
+    });
+  }
+
+  document.getElementById('inv-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const num = (document.getElementById('inv-num') as HTMLInputElement).value.trim();
+    const client = (document.getElementById('inv-client') as HTMLInputElement).value.trim();
+    const amount = Number((document.getElementById('inv-amount') as HTMLInputElement).value || 0);
+    const due = (document.getElementById('inv-due') as HTMLInputElement).value;
+    if (!num || !client || amount <= 0 || !due) return;
+
+    const rows = loadInv();
+    rows.unshift({ id: `inv-${Date.now()}`, num, client, amount, due, paid: false });
+    saveInv(rows);
+    (e.target as HTMLFormElement).reset();
+    renderInv();
+  });
+
+  renderInv();
+</script>

@@ -1,0 +1,231 @@
+---
+import type { LessonBlock } from '../lib/types';
+
+interface Props {
+  blocks: LessonBlock[];
+}
+
+const { blocks } = Astro.props;
+---
+
+<div class="lesson-prose space-y-6">
+  {blocks.map((block, index) => {
+    if (block.type === 'heading') {
+      return (
+        <h2 class="pt-4 font-display text-2xl font-bold tracking-tight text-ink">
+          {block.text}
+        </h2>
+      );
+    }
+
+    if (block.type === 'paragraph') {
+      return <p>{block.text}</p>;
+    }
+
+    if (block.type === 'list') {
+      return (
+        <div class="space-y-3">
+          {block.title && (
+            <h3 class="font-display text-lg font-semibold text-ink">{block.title}</h3>
+          )}
+          <ul class="space-y-2.5 pl-5 text-base leading-relaxed text-body list-disc marker:text-accent">
+            {block.items.map((item) => (
+              <li class="max-w-[70ch]">{item}</li>
+            ))}
+          </ul>
+        </div>
+      );
+    }
+
+    if (block.type === 'example') {
+      return (
+        <div class="rounded-xl border border-line bg-canvas p-5 sm:p-6">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-muted">
+            <span>Caso práctico</span>
+            <span aria-hidden="true">·</span>
+            <span>{block.business}</span>
+          </div>
+          <h3 class="mt-1.5 font-display text-lg font-semibold text-ink">{block.title}</h3>
+          <p class="mt-2.5 text-sm sm:text-base leading-relaxed text-body">{block.text}</p>
+        </div>
+      );
+    }
+
+    if (block.type === 'table') {
+      return (
+        <div class="overflow-x-auto rounded-xl border border-line bg-surface">
+          <table class="w-full min-w-[540px] border-collapse text-left text-sm">
+            {block.caption && (
+              <caption class="border-b border-line bg-canvas px-4 py-3 text-left text-xs font-medium text-muted">
+                {block.caption}
+              </caption>
+            )}
+            <thead>
+              <tr class="border-b border-line bg-canvas/70">
+                {block.headers.map((header) => (
+                  <th class="px-4 py-3 font-semibold text-ink">{header}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line">
+              {block.rows.map((row) => (
+                <tr class="hover:bg-canvas/50 transition-colors">
+                  {row.map((cell, ci) => (
+                    <td
+                      class={`px-4 py-3 align-top leading-relaxed ${
+                        ci === 0 ? 'font-medium text-ink' : 'text-body'
+                      } tabular-nums`}
+                    >
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
+
+    if (block.type === 'dialogue') {
+      return (
+        <div class="rounded-xl border border-line bg-surface p-5 sm:p-6">
+          <h3 class="font-display text-lg font-semibold text-ink">{block.title}</h3>
+          {block.context && (
+            <p class="mt-1 text-sm text-muted">{block.context}</p>
+          )}
+          <div class="mt-4 divide-y divide-line">
+            {block.turns.map((turn) => (
+              <div class="py-3.5 first:pt-0 last:pb-0">
+                <p
+                  class={`text-xs font-semibold ${
+                    turn.speaker === 'Freelance' ? 'text-accent' : 'text-muted'
+                  }`}
+                >
+                  {turn.speaker}
+                </p>
+                <p class="mt-1 text-sm sm:text-base leading-relaxed text-body">
+                  {turn.text}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    if (block.type === 'template') {
+      const tplId = `tpl-${index}-${block.title.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12)}`;
+      return (
+        <div class="rounded-xl border border-line bg-surface overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-canvas px-4 py-3 sm:px-5">
+            <div>
+              <h3 class="font-display text-base font-semibold text-ink">{block.title}</h3>
+              {block.note && <p class="text-xs text-muted">{block.note}</p>}
+            </div>
+            <button
+              type="button"
+              data-copy-target={tplId}
+              class="copy-snippet-btn inline-flex items-center rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:border-accent hover:text-accent transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Copiar plantilla
+            </button>
+          </div>
+          <pre
+            id={tplId}
+            class="overflow-x-auto p-4 sm:p-5 font-sans text-sm leading-relaxed text-body whitespace-pre-wrap"
+          >{block.content}</pre>
+        </div>
+      );
+    }
+
+    if (block.type === 'checklist') {
+      return (
+        <div class="rounded-xl border border-line bg-surface p-5 sm:p-6">
+          <h3 class="font-display text-lg font-semibold text-ink">{block.title}</h3>
+          <ul class="mt-4 space-y-2.5">
+            {block.items.map((item) => (
+              <li class="flex items-start gap-3 text-sm sm:text-base leading-relaxed text-body">
+                <span class="mt-1 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border border-slate-300 text-accent" aria-hidden="true">
+                  <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    }
+
+    if (block.type === 'notice') {
+      const isCaution = block.tone === 'caution';
+      return (
+        <div
+          role="note"
+          class={`rounded-xl border p-5 sm:p-6 ${
+            isCaution
+              ? 'border-amber-200 bg-caution-soft'
+              : 'border-blue-200 bg-accent-soft'
+          }`}
+        >
+          <p
+            class={`text-sm font-semibold ${
+              isCaution ? 'text-caution' : 'text-accent'
+            }`}
+          >
+            {block.title}
+          </p>
+          <p class="mt-2 text-sm sm:text-base leading-relaxed text-body">{block.text}</p>
+        </div>
+      );
+    }
+
+    if (block.type === 'links') {
+      return (
+        <div class="rounded-xl border border-line bg-surface p-5 sm:p-6">
+          <h3 class="font-display text-lg font-semibold text-ink">{block.title}</h3>
+          <ul class="mt-4 divide-y divide-line">
+            {block.items.map((item) => (
+              <li class="py-3 first:pt-0 last:pb-0">
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover transition-colors"
+                >
+                  {item.label}
+                </a>
+                <p class="mt-1 text-sm text-muted">{item.description}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    }
+
+    return null;
+  })}
+</div>
+
+<script>
+  document.querySelectorAll('.copy-snippet-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const targetId = btn.getAttribute('data-copy-target');
+      if (!targetId) return;
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      try {
+        await navigator.clipboard.writeText(el.textContent || '');
+        const original = btn.textContent;
+        btn.textContent = 'Copiado';
+        setTimeout(() => {
+          btn.textContent = original || 'Copiar plantilla';
+        }, 1800);
+      } catch {
+        btn.textContent = 'No se pudo copiar';
+      }
+    });
+  });
+</script>

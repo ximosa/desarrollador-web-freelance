@@ -1,0 +1,44 @@
+---
+import { withBase } from '../lib/url';
+---
+
+<footer class="mt-auto border-t border-line bg-surface">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="grid gap-10 md:grid-cols-4">
+      <div class="md:col-span-2">
+        <p class="font-display text-lg font-bold text-ink">Academia Webgae</p>
+        <p class="mt-3 max-w-md text-sm leading-relaxed text-body">
+          Formación práctica de <a href="https://webgae.com" target="_blank" rel="noopener noreferrer" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">Webgae.com</a> para aprender a convertir tus conocimientos de diseño y desarrollo web en una actividad profesional sostenible y rentable.
+        </p>
+        <p class="mt-3 text-xs leading-relaxed text-muted max-w-md">
+          Aviso educativo: los ejemplos fiscales, legales y contractuales tienen carácter exclusivamente formativo y no constituyen asesoramiento jurídico, contable ni fiscal.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="text-sm font-semibold text-ink">Formación</h2>
+        <ul class="mt-3 space-y-2.5 text-sm text-body">
+          <li><a href={withBase('/modulos')} class="hover:text-accent transition-colors">Todos los módulos</a></li>
+          <li><a href={withBase('/laboratorio')} class="hover:text-accent transition-colors">Laboratorio Freelance</a></li>
+          <li><a href={withBase('/recursos')} class="hover:text-accent transition-colors">Plantillas y recursos</a></li>
+          <li><a href={withBase('/proyecto-final')} class="hover:text-accent transition-colors">Proyecto final</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="text-sm font-semibold text-ink">Webgae y fuentes</h2>
+        <ul class="mt-3 space-y-2.5 text-sm text-body">
+          <li><a href="https://webgae.com" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">Webgae.com</a></li>
+          <li><a href="https://sede.agenciatributaria.gob.es" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">Agencia Tributaria</a></li>
+          <li><a href="https://www.seg-social.es" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">Seguridad Social</a></li>
+          <li><a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">AEPD</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-10 flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+      <p>Curso profesional de Academia Webgae · Una formación de <a href="https://webgae.com" target="_blank" rel="noopener noreferrer" class="font-medium text-body hover:text-accent">Webgae.com</a></p>
+      <p>Progreso guardado en tu navegador mediante localStorage</p>
+    </div>
+  </div>
+</footer>

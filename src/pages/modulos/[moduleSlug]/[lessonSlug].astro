@@ -1,0 +1,260 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LessonSections from '../../../components/LessonSections.astro';
+import { getAdjacentLessons, getLessonId, MODULES } from '../../../data/course';
+import { withBase } from '../../../lib/url';
+
+export function getStaticPaths() {
+  const paths = [];
+  for (const mod of MODULES) {
+    for (const lesson of mod.lessons) {
+      paths.push({
+        params: { moduleSlug: mod.slug, lessonSlug: lesson.slug },
+        props: { mod, lesson },
+      });
+    }
+  }
+  return paths;
+}
+
+const { mod, lesson } = Astro.props;
+const lessonId = getLessonId(mod.slug, lesson.slug);
+const adjacent = getAdjacentLessons(mod.slug, lesson.slug);
+const currentUrl = withBase(`/modulos/${mod.slug}/${lesson.slug}`);
+---
+
+<BaseLayout
+  title={`${lesson.title} · Módulo ${mod.number} · Academia Webgae`}
+  description={lesson.summary}
+  active="modulos"
+  canonicalPath={`/modulos/${mod.slug}/${lesson.slug}`}
+>
+  <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+    <div class="grid gap-10 lg:grid-cols-12 items-start">
+      <!-- Índice lateral del módulo -->
+      <aside class="lg:col-span-3 lg:sticky lg:top-24 rounded-2xl border border-line bg-surface p-5 order-2 lg:order-1">
+        <a
+          href={withBase(`/modulos/${mod.slug}`)}
+          class="text-xs font-semibold text-accent hover:underline underline-offset-4"
+        >
+          ← Módulo {mod.number}: {mod.shortTitle}
+        </a>
+        <p class="mt-3 text-xs font-medium text-muted">
+          Lección {lesson.order} de {mod.lessons.length} · Global {adjacent.globalIndex + 1}/{adjacent.total}
+        </p>
+
+        <nav aria-label="Lecciones del módulo" class="mt-4 space-y-1">
+          {mod.lessons.map((item) => {
+            const isCurrent = item.slug === lesson.slug;
+            const itemId = getLessonId(mod.slug, item.slug);
+            return (
+              <a
+                href={withBase(`/modulos/${mod.slug}/${item.slug}`)}
+                data-sidebar-lesson={itemId}
+                aria-current={isCurrent ? 'page' : undefined}
+                class={`flex items-start gap-2.5 rounded-lg px-2.5 py-2 text-xs leading-snug transition-colors ${
+                  isCurrent
+                    ? 'bg-accent-soft font-semibold text-accent'
+                    : 'text-body hover:bg-canvas hover:text-ink'
+                }`}
+              >
+                <span class="sidebar-dot mt-0.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border border-slate-300 text-[9px] text-transparent" aria-hidden="true">✓</span>
+                <span>{item.order}. {item.title}</span>
+              </a>
+            );
+          })}
+        </nav>
+      </aside>
+
+      <!-- Contenido principal de la lección -->
+      <article class="lg:col-span-9 order-1 lg:order-2 rounded-2xl border border-line bg-surface p-6 sm:p-10">
+        <nav aria-label="Migas de pan" class="text-xs text-muted">
+          <a href={withBase('/')} class="hover:text-accent">Inicio</a>
+          <span class="mx-2">/</span>
+          <a href={withBase('/modulos')} class="hover:text-accent">Módulos</a>
+          <span class="mx-2">/</span>
+          <a href={withBase(`/modulos/${mod.slug}`)} class="hover:text-accent">Módulo {mod.number}</a>
+        </nav>
+
+        <div class="mt-4 flex flex-wrap items-center gap-2 text-xs font-medium text-muted">
+          <span>{mod.phase}</span>
+          <span aria-hidden="true">·</span>
+          <span>Lectura estimada: {lesson.duration}</span>
+          <span aria-hidden="true">·</span>
+          <span>Academia Webgae</span>
+        </div>
+
+        <h1 class="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+          {lesson.title}
+        </h1>
+        <p class="mt-3 max-w-3xl text-lg leading-relaxed text-body">
+          {lesson.summary}
+        </p>
+
+        <div class="mt-8 border-t border-line pt-8">
+          <LessonSections blocks={lesson.blocks} />
+        </div>
+
+        <!-- Ejercicio práctico con notas guardadas en localStorage -->
+        <section class="mt-10 rounded-2xl border border-line bg-canvas p-6 sm:p-8">
+          <p class="text-xs font-semibold text-accent">Ejercicio práctico de la lección</p>
+          <h2 class="mt-1 font-display text-xl font-bold text-ink">{lesson.exercise.title}</h2>
+          <p class="mt-2 text-sm sm:text-base leading-relaxed text-body">{lesson.exercise.instructions}</p>
+          <p class="mt-2 text-xs text-muted">Entregable sugerido: {lesson.exercise.deliverable}</p>
+
+          <div class="mt-5">
+            <label for="lesson-notes" class="block text-xs font-semibold text-ink">
+              Tus apuntes o borrador (se guarda en este navegador)
+            </label>
+            <textarea
+              id="lesson-notes"
+              rows="4"
+              placeholder="Escribe aquí tu respuesta al ejercicio, dudas o ideas para aplicar en un cliente real…"
+              class="mt-2 w-full rounded-xl border border-line bg-surface p-3.5 text-sm leading-relaxed text-ink placeholder:text-muted focus:border-accent"
+            ></textarea>
+            <p id="notes-status" class="mt-1.5 text-xs text-muted">Guardado local automático activado.</p>
+          </div>
+        </section>
+
+        <!-- Acción principal de progreso -->
+        <div class="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <button
+            type="button"
+            id="toggle-complete-btn"
+            class="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover transition-colors whitespace-nowrap cursor-pointer"
+          >
+            Marcar como completada
+          </button>
+
+          <div class="flex flex-wrap items-center gap-4 text-sm">
+            {adjacent.prev && (
+              <a
+                href={withBase(`/modulos/${adjacent.prev.module.slug}/${adjacent.prev.lesson.slug}`)}
+                class="font-medium text-body hover:text-accent"
+              >
+                ← Lección anterior
+              </a>
+            )}
+            {adjacent.next ? (
+              <a
+                href={withBase(`/modulos/${adjacent.next.module.slug}/${adjacent.next.lesson.slug}`)}
+                class="font-semibold text-accent hover:underline underline-offset-4"
+              >
+                Siguiente lección →
+              </a>
+            ) : (
+              <a
+                href={withBase('/proyecto-final')}
+                class="font-semibold text-accent hover:underline underline-offset-4"
+              >
+                Ir al Proyecto final →
+              </a>
+            )}
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</BaseLayout>
+
+<script define:vars={{ lessonId, lessonTitle: lesson.title, currentUrl }}>
+  const PROGRESS_KEY = 'webgae_freelance_progress_v1';
+  const NOTES_KEY = 'webgae_freelance_notes_v1';
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(PROGRESS_KEY);
+      return raw ? JSON.parse(raw) : { completed: [], lastLesson: null };
+    } catch {
+      return { completed: [], lastLesson: null };
+    }
+  }
+
+  function saveProgress(data) {
+    try {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(data));
+    } catch {
+      // ignore
+    }
+  }
+
+  // Registrar última lección visitada
+  const progress = loadProgress();
+  if (!Array.isArray(progress.completed)) progress.completed = [];
+  progress.lastLesson = { id: lessonId, title: lessonTitle, href: currentUrl };
+  saveProgress(progress);
+
+  const completeBtn = document.getElementById('toggle-complete-btn');
+
+  function syncUI() {
+    const data = loadProgress();
+    const completed = Array.isArray(data.completed) ? data.completed : [];
+    const isDone = completed.includes(lessonId);
+
+    if (completeBtn) {
+      if (isDone) {
+        completeBtn.textContent = '✓ Lección completada (desmarcar)';
+        completeBtn.className = 'inline-flex items-center justify-center gap-2 rounded-lg bg-done px-5 py-2.5 text-sm font-semibold text-white hover:opacity-95 transition-colors whitespace-nowrap cursor-pointer';
+      } else {
+        completeBtn.textContent = 'Marcar como completada';
+        completeBtn.className = 'inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover transition-colors whitespace-nowrap cursor-pointer';
+      }
+    }
+
+    document.querySelectorAll('[data-sidebar-lesson]').forEach((link) => {
+      const id = link.getAttribute('data-sidebar-lesson');
+      const dot = link.querySelector('.sidebar-dot');
+      if (!dot) return;
+      if (id && completed.includes(id)) {
+        dot.classList.remove('border-slate-300', 'text-transparent');
+        dot.classList.add('border-done', 'bg-done', 'text-white');
+      } else {
+        dot.classList.add('border-slate-300', 'text-transparent');
+        dot.classList.remove('border-done', 'bg-done', 'text-white');
+      }
+    });
+  }
+
+  completeBtn?.addEventListener('click', () => {
+    const data = loadProgress();
+    if (!Array.isArray(data.completed)) data.completed = [];
+    const idx = data.completed.indexOf(lessonId);
+    if (idx === -1) {
+      data.completed.push(lessonId);
+    } else {
+      data.completed.splice(idx, 1);
+    }
+    saveProgress(data);
+    syncUI();
+  });
+
+  // Apuntes del ejercicio
+  const notesEl = document.getElementById('lesson-notes');
+  const notesStatus = document.getElementById('notes-status');
+  try {
+    const allNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}');
+    if (notesEl && allNotes[lessonId]) {
+      notesEl.value = allNotes[lessonId];
+    }
+  } catch {
+    // ignore
+  }
+
+  let saveTimer;
+  notesEl?.addEventListener('input', () => {
+    if (notesStatus) notesStatus.textContent = 'Guardando…';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        const allNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}');
+        allNotes[lessonId] = notesEl.value;
+        localStorage.setItem(NOTES_KEY, JSON.stringify(allNotes));
+        if (notesStatus) notesStatus.textContent = 'Apunte guardado en este navegador.';
+      } catch {
+        if (notesStatus) notesStatus.textContent = 'No se pudo guardar localmente.';
+      }
+    }, 350);
+  });
+
+  syncUI();
+</script>

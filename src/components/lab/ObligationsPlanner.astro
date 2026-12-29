@@ -1,0 +1,107 @@
+<section id="sim-planificador" class="lab-panel hidden space-y-6">
+  <div class="rounded-2xl border border-line bg-surface p-6 sm:p-8 space-y-5">
+    <div>
+      <h2 class="font-display text-2xl font-bold text-ink">Planificador de obligaciones y tareas periódicas</h2>
+      <p class="mt-2 max-w-3xl text-sm text-body">
+        Organiza tus recordatorios administrativos y revisiones periódicas. Introduce las fechas reales tras comprobar el calendario vigente en las fuentes oficiales.
+      </p>
+    </div>
+
+    <div role="note" class="rounded-xl border border-blue-200 bg-accent-soft p-4 text-xs leading-relaxed text-body">
+      <strong class="text-accent">Consulta siempre fuentes oficiales:</strong> este planificador no establece plazos legales automáticos. Verifica los vencimientos vigentes en la{' '}
+      <a href="https://sede.agenciatributaria.gob.es/" target="_blank" rel="noopener noreferrer" class="font-semibold text-accent underline underline-offset-2">Sede de la Agencia Tributaria</a>{' '}
+      y en{' '}
+      <a href="https://www.seg-social.es/" target="_blank" rel="noopener noreferrer" class="font-semibold text-accent underline underline-offset-2">Seguridad Social</a>.
+    </div>
+
+    <form id="ob-form" class="grid gap-3 sm:grid-cols-4 items-end">
+      <div class="sm:col-span-2">
+        <label for="ob-title" class="block text-xs font-semibold text-ink">Tarea o recordatorio</label>
+        <input id="ob-title" type="text" required placeholder="Ej. Revisar facturas con gestoría antes del cierre" class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm text-ink" />
+      </div>
+      <div>
+        <label for="ob-date" class="block text-xs font-semibold text-ink">Fecha objetivo</label>
+        <input id="ob-date" type="date" required class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm text-ink" />
+      </div>
+      <button type="submit" class="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover transition-colors whitespace-nowrap cursor-pointer">
+        Añadir tarea
+      </button>
+    </form>
+
+    <ul id="ob-list" class="divide-y divide-line rounded-xl border border-line bg-surface"></ul>
+  </div>
+</section>
+
+<script>
+  const OB_KEY = 'webgae_obligations_planner_v1';
+  interface ObItem { id: string; title: string; date: string; done: boolean; }
+
+  const defaults: ObItem[] = [
+    { id: 'o1', title: 'Revisar facturas emitidas, recibidas y vencimientos del mes', date: '2026-12-30', done: false },
+    { id: 'o2', title: 'Consultar Calendario del Contribuyente oficial en AEAT para el próximo trimestre', date: '2027-01-04', done: false },
+    { id: 'o3', title: 'Comprobar copias de seguridad y prueba de formularios de clientes en mantenimiento', date: '2027-01-05', done: false },
+  ];
+
+  function loadOb(): ObItem[] {
+    try {
+      const raw = localStorage.getItem(OB_KEY);
+      return raw ? JSON.parse(raw) : defaults;
+    } catch { return defaults; }
+  }
+  function saveOb(items: ObItem[]) {
+    try { localStorage.setItem(OB_KEY, JSON.stringify(items)); } catch {}
+  }
+
+  function renderOb() {
+    const list = document.getElementById('ob-list');
+    if (!list) return;
+    const items = loadOb().sort((a, b) => a.date.localeCompare(b.date));
+    list.innerHTML = '';
+
+    items.forEach((it) => {
+      const li = document.createElement('li');
+      li.className = 'flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-sm';
+      li.innerHTML = `
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" ${it.done ? 'checked' : ''} data-ob-toggle="${it.id}" class="mt-0.5 accent-done" />
+          <span>
+            <span class="block font-medium ${it.done ? 'line-through text-muted' : 'text-ink'}">${it.title}</span>
+            <span class="block text-xs text-muted font-mono tabular-nums">Objetivo: ${it.date}</span>
+          </span>
+        </label>
+        <button type="button" data-ob-del="${it.id}" class="text-xs text-muted hover:text-red-700 cursor-pointer">Eliminar</button>
+      `;
+      list.appendChild(li);
+    });
+
+    list.querySelectorAll('[data-ob-toggle]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        const id = cb.getAttribute('data-ob-toggle');
+        saveOb(loadOb().map((x) => (x.id === id ? { ...x, done: !x.done } : x)));
+        renderOb();
+      });
+    });
+
+    list.querySelectorAll('[data-ob-del]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-ob-del');
+        saveOb(loadOb().filter((x) => x.id !== id));
+        renderOb();
+      });
+    });
+  }
+
+  document.getElementById('ob-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = (document.getElementById('ob-title') as HTMLInputElement).value.trim();
+    const date = (document.getElementById('ob-date') as HTMLInputElement).value;
+    if (!title || !date) return;
+    const items = loadOb();
+    items.push({ id: `ob-${Date.now()}`, title, date, done: false });
+    saveOb(items);
+    (e.target as HTMLFormElement).reset();
+    renderOb();
+  });
+
+  renderOb();
+</script>

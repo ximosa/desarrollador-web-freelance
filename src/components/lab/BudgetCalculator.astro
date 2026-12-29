@@ -1,0 +1,176 @@
+<section id="sim-presupuestos" class="lab-panel grid gap-8 lg:grid-cols-12 items-start">
+  <div class="lg:col-span-7 rounded-2xl border border-line bg-surface p-6 sm:p-8 space-y-6">
+    <div>
+      <h2 class="font-display text-2xl font-bold text-ink">Calculadora de presupuestos web</h2>
+      <p class="mt-2 text-sm text-body">
+        Selecciona el tipo de proyecto y ajusta horas, tarifa, costes directos, rondas de revisión y margen de seguridad.
+      </p>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div class="sm:col-span-2">
+        <label for="bc-type" class="block text-sm font-semibold text-ink">Tipo de proyecto</label>
+        <select id="bc-type" class="mt-2 w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-ink">
+          <option value="landing" data-hours="16" data-costs="0">Landing page de captación (16 h ref.)</option>
+          <option value="servicios" data-hours="26" data-costs="0">Página de servicios (26 h ref.)</option>
+          <option value="corporativa" data-hours="40" data-costs="0" selected>Web corporativa estándar (40 h ref.)</option>
+          <option value="restaurante" data-hours="28" data-costs="0">Web para restaurante con carta HTML (28 h ref.)</option>
+          <option value="clinica" data-hours="42" data-costs="0">Web para clínica con citas (42 h ref.)</option>
+          <option value="blog" data-hours="32" data-costs="0">Blog profesional (32 h ref.)</option>
+          <option value="tienda" data-hours="70" data-costs="180">Tienda online estándar (70 h + 180 € licencias ref.)</option>
+        </select>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between text-sm">
+          <label for="bc-hours" class="font-semibold text-ink">Horas base estimadas</label>
+          <span id="bc-hours-val" class="font-mono font-medium text-accent tabular-nums">40 h</span>
+        </div>
+        <input id="bc-hours" type="range" min="8" max="150" step="1" value="40" class="mt-2 w-full accent-accent" />
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between text-sm">
+          <label for="bc-rate" class="font-semibold text-ink">Tarifa horaria</label>
+          <span id="bc-rate-val" class="font-mono font-medium text-accent tabular-nums">45 €/h</span>
+        </div>
+        <input id="bc-rate" type="range" min="20" max="120" step="5" value="45" class="mt-2 w-full accent-accent" />
+      </div>
+
+      <div>
+        <label for="bc-costs" class="block text-sm font-semibold text-ink">Costes directos (€)</label>
+        <p class="text-xs text-muted">Licencias, recursos o colaboradores externos</p>
+        <input id="bc-costs" type="number" min="0" max="20000" step="10" value="0" class="mt-2 w-full rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-mono tabular-nums text-ink" />
+      </div>
+
+      <div>
+        <label for="bc-revisions" class="block text-sm font-semibold text-ink">Rondas de revisión</label>
+        <p class="text-xs text-muted">Aprox. 2,5 h por ronda adicional</p>
+        <select id="bc-revisions" class="mt-2 w-full rounded-lg border border-line bg-surface px-3.5 py-2 text-sm text-ink">
+          <option value="1">1 ronda (2,5 h)</option>
+          <option value="2" selected>2 rondas estándar (5 h)</option>
+          <option value="3">3 rondas (7,5 h)</option>
+          <option value="4">4 rondas amplias (10 h)</option>
+        </select>
+      </div>
+
+      <div class="sm:col-span-2">
+        <div class="flex items-center justify-between text-sm">
+          <label for="bc-margin" class="font-semibold text-ink">Margen de seguridad e imprevistos</label>
+          <span id="bc-margin-val" class="font-mono font-medium text-accent tabular-nums">15 %</span>
+        </div>
+        <input id="bc-margin" type="range" min="0" max="40" step="5" value="15" class="mt-2 w-full accent-accent" />
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 rounded-2xl border border-line bg-surface p-6 sm:p-8 space-y-5">
+    <div>
+      <p class="text-xs font-medium text-muted">Presupuesto orientativo (base imponible)</p>
+      <p id="bc-total" class="mt-1 font-display text-4xl font-bold text-ink tabular-nums">2.330 €</p>
+      <p class="mt-1 text-xs text-muted">Sin IVA ni retenciones. Importe educativo de referencia.</p>
+    </div>
+
+    <div class="border-t border-line pt-4 space-y-3 text-sm">
+      <div class="flex justify-between">
+        <span class="text-body">Desarrollo y planificación</span>
+        <span id="bc-dev-cost" class="font-mono font-medium text-ink tabular-nums">1.800 €</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-body">Revisiones incluidas</span>
+        <span id="bc-rev-cost" class="font-mono font-medium text-ink tabular-nums">225 €</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-body">Costes directos</span>
+        <span id="bc-direct-cost" class="font-mono font-medium text-ink tabular-nums">0 €</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-body">Margen de imprevistos</span>
+        <span id="bc-margin-cost" class="font-mono font-medium text-ink tabular-nums">304 €</span>
+      </div>
+      <div class="flex justify-between border-t border-line pt-3">
+        <span class="text-body font-medium">Horas totales previstas</span>
+        <span id="bc-total-hours" class="font-mono font-semibold text-ink tabular-nums">45 h</span>
+      </div>
+    </div>
+
+    <div class="border-t border-line pt-4">
+      <p class="text-xs font-semibold text-ink">Reparto orientativo por fases (40 / 30 / 30)</p>
+      <div class="mt-2.5 grid grid-cols-3 gap-3 text-center text-xs">
+        <div class="rounded-lg bg-canvas p-2.5">
+          <p class="text-muted">Inicio</p>
+          <p id="bc-hito1" class="mt-1 font-mono font-semibold text-ink tabular-nums">932 €</p>
+        </div>
+        <div class="rounded-lg bg-canvas p-2.5">
+          <p class="text-muted">Diseño</p>
+          <p id="bc-hito2" class="mt-1 font-mono font-semibold text-ink tabular-nums">699 €</p>
+        </div>
+        <div class="rounded-lg bg-canvas p-2.5">
+          <p class="text-muted">Entrega</p>
+          <p id="bc-hito3" class="mt-1 font-mono font-semibold text-ink tabular-nums">699 €</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const fmtEur = (n: number) => `${Math.round(n).toLocaleString('es-ES')} €`;
+  const bcType = document.getElementById('bc-type') as HTMLSelectElement | null;
+  const bcHours = document.getElementById('bc-hours') as HTMLInputElement | null;
+  const bcRate = document.getElementById('bc-rate') as HTMLInputElement | null;
+  const bcCosts = document.getElementById('bc-costs') as HTMLInputElement | null;
+  const bcRev = document.getElementById('bc-revisions') as HTMLSelectElement | null;
+  const bcMargin = document.getElementById('bc-margin') as HTMLInputElement | null;
+
+  function updateBudget() {
+    if (!bcHours || !bcRate || !bcCosts || !bcRev || !bcMargin) return;
+    const hours = Number(bcHours.value) || 0;
+    const rate = Number(bcRate.value) || 0;
+    const costs = Math.max(0, Number(bcCosts.value) || 0);
+    const rounds = Number(bcRev.value) || 2;
+    const marginPct = Number(bcMargin.value) || 0;
+
+    const revHours = rounds * 2.5;
+    const devCost = hours * rate;
+    const revCost = revHours * rate;
+    const subtotal = devCost + revCost + costs;
+    const marginCost = subtotal * (marginPct / 100);
+    const rawTotal = subtotal + marginCost;
+    const rounded = Math.ceil(rawTotal / 10) * 10;
+
+    (document.getElementById('bc-hours-val')!).textContent = `${hours} h`;
+    (document.getElementById('bc-rate-val')!).textContent = `${rate} €/h`;
+    (document.getElementById('bc-margin-val')!).textContent = `${marginPct} %`;
+    (document.getElementById('bc-dev-cost')!).textContent = fmtEur(devCost);
+    (document.getElementById('bc-rev-cost')!).textContent = fmtEur(revCost);
+    (document.getElementById('bc-direct-cost')!).textContent = fmtEur(costs);
+    (document.getElementById('bc-margin-cost')!).textContent = fmtEur(marginCost);
+    (document.getElementById('bc-total-hours')!).textContent = `${(hours + revHours).toLocaleString('es-ES')} h`;
+    (document.getElementById('bc-total')!).textContent = fmtEur(rounded);
+
+    const h1 = Math.round(rounded * 0.4);
+    const h2 = Math.round(rounded * 0.3);
+    const h3 = rounded - h1 - h2;
+    (document.getElementById('bc-hito1')!).textContent = fmtEur(h1);
+    (document.getElementById('bc-hito2')!).textContent = fmtEur(h2);
+    (document.getElementById('bc-hito3')!).textContent = fmtEur(h3);
+  }
+
+  if (bcType && bcHours && bcCosts) {
+    bcType.addEventListener('change', () => {
+      const opt = bcType.selectedOptions[0];
+      if (!opt) return;
+      bcHours.value = opt.dataset.hours || '40';
+      bcCosts.value = opt.dataset.costs || '0';
+      updateBudget();
+    });
+  }
+
+  [bcHours, bcRate, bcCosts, bcRev, bcMargin].forEach((el) => {
+    el?.addEventListener('input', updateBudget);
+    el?.addEventListener('change', updateBudget);
+  });
+
+  updateBudget();
+</script>

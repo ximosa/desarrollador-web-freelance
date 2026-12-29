@@ -1,0 +1,174 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Module12Assessment from '../../../components/Module12Assessment.astro';
+import { MODULES } from '../../../data/course';
+import { withBase } from '../../../lib/url';
+
+export function getStaticPaths() {
+  return MODULES.map((mod) => ({
+    params: { moduleSlug: mod.slug },
+    props: { mod },
+  }));
+}
+
+const { mod } = Astro.props;
+const currentIndex = MODULES.findIndex((m) => m.slug === mod.slug);
+const prevMod = currentIndex > 0 ? MODULES[currentIndex - 1] : null;
+const nextMod = currentIndex < MODULES.length - 1 ? MODULES[currentIndex + 1] : null;
+---
+
+<BaseLayout
+  title={`Módulo ${mod.number}: ${mod.title} · Academia Webgae`}
+  description={mod.description}
+  active="modulos"
+  canonicalPath={`/modulos/${mod.slug}`}
+>
+  <section class="border-b border-line bg-surface">
+    <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+      <nav aria-label="Migas de pan" class="text-xs text-muted">
+        <a href={withBase('/')} class="hover:text-accent">Inicio</a>
+        <span class="mx-2">/</span>
+        <a href={withBase('/modulos')} class="hover:text-accent">Módulos</a>
+        <span class="mx-2">/</span>
+        <span class="text-ink">Módulo {mod.number}</span>
+      </nav>
+
+      <div class="mt-5 flex flex-wrap items-center gap-2 text-xs font-medium text-muted">
+        <span class="font-mono font-semibold text-ink">Módulo {mod.number}</span>
+        <span aria-hidden="true">·</span>
+        <span>{mod.phase}</span>
+        <span aria-hidden="true">·</span>
+        <span>{mod.lessons.length} lecciones</span>
+        <span aria-hidden="true">·</span>
+        <span>{mod.estimatedTime}</span>
+        <span aria-hidden="true">·</span>
+        <span>Nivel {mod.level}</span>
+      </div>
+
+      <h1 class="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        {mod.title}
+      </h1>
+      <p class="mt-4 max-w-3xl text-base leading-relaxed text-body">
+        {mod.description}
+      </p>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-2 border-t border-line pt-6">
+        <div>
+          <h2 class="text-sm font-semibold text-ink">Qué aprenderás en este módulo</h2>
+          <ul class="mt-3 space-y-2 text-sm text-body list-disc pl-5 marker:text-accent">
+            {mod.objectives.map((obj) => (
+              <li>{obj}</li>
+            ))}
+          </ul>
+        </div>
+        <div class="flex flex-col justify-between rounded-xl border border-line bg-canvas p-5">
+          <div>
+            <p class="text-xs font-medium text-muted">Progreso del módulo</p>
+            <p class="mt-1 font-display text-2xl font-bold text-ink tabular-nums">
+              <span id="mod-done">0</span> de {mod.lessons.length} lecciones
+            </p>
+            <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+              <div id="mod-bar" class="h-full bg-done transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="mt-5">
+            <a
+              href={withBase(`/modulos/${mod.slug}/${mod.lessons[0].slug}`)}
+              class="inline-flex items-center justify-center rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover transition-colors whitespace-nowrap"
+            >
+              Empezar lección 1
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+    <h2 class="font-display text-2xl font-bold text-ink">Lecciones del módulo</h2>
+    <div class="mt-6 divide-y divide-line rounded-2xl border border-line bg-surface overflow-hidden">
+      {mod.lessons.map((lesson) => {
+        const lid = `${mod.slug}/${lesson.slug}`;
+        return (
+          <a
+            href={withBase(`/modulos/${mod.slug}/${lesson.slug}`)}
+            data-mod-lesson-id={lid}
+            class="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between hover:bg-canvas transition-colors"
+          >
+            <div class="flex items-start gap-4">
+              <span class="mod-check mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-slate-300 font-mono text-xs font-semibold text-muted tabular-nums">
+                {lesson.order}
+              </span>
+              <div>
+                <h3 class="font-display text-base font-bold text-ink">{lesson.title}</h3>
+                <p class="mt-1 text-sm text-muted">{lesson.summary}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 pl-10 sm:pl-0 shrink-0">
+              <span class="mod-status text-xs font-medium text-muted whitespace-nowrap">Pendiente</span>
+              <span class="font-mono text-xs text-muted tabular-nums">{lesson.duration}</span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+
+    <div class="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+      {prevMod ? (
+        <a href={withBase(`/modulos/${prevMod.slug}`)} class="text-sm font-medium text-body hover:text-accent">
+          ← Módulo {prevMod.number}: {prevMod.shortTitle}
+        </a>
+      ) : (
+        <a href={withBase('/modulos')} class="text-sm font-medium text-body hover:text-accent">
+          ← Todos los módulos
+        </a>
+      )}
+      {nextMod ? (
+        <a href={withBase(`/modulos/${nextMod.slug}`)} class="text-sm font-semibold text-accent hover:underline underline-offset-4">
+          Siguiente: Módulo {nextMod.number} ({nextMod.shortTitle}) →
+        </a>
+      ) : (
+        <a href={withBase('/proyecto-final')} class="text-sm font-semibold text-accent hover:underline underline-offset-4">
+          Ir al Proyecto final →
+        </a>
+      )}
+    </div>
+  </section>
+
+  {mod.slug === 'administrar-tu-negocio-freelance' && <Module12Assessment />}
+</BaseLayout>
+
+<script define:vars={{ lessonIds: mod.lessons.map((l) => `${mod.slug}/${l.slug}`) }}>
+  try {
+    const raw = localStorage.getItem('webgae_freelance_progress_v1');
+    const data = raw ? JSON.parse(raw) : { completed: [] };
+    const completed = Array.isArray(data.completed) ? data.completed : [];
+    const done = lessonIds.filter((id) => completed.includes(id)).length;
+    const pct = lessonIds.length ? Math.round((done / lessonIds.length) * 100) : 0;
+
+    const doneEl = document.getElementById('mod-done');
+    const barEl = document.getElementById('mod-bar');
+    if (doneEl) doneEl.textContent = String(done);
+    if (barEl) barEl.style.width = `${pct}%`;
+
+    document.querySelectorAll('[data-mod-lesson-id]').forEach((row) => {
+      const id = row.getAttribute('data-mod-lesson-id');
+      if (id && completed.includes(id)) {
+        const badge = row.querySelector('.mod-check');
+        const status = row.querySelector('.mod-status');
+        if (badge) {
+          badge.classList.remove('border-slate-300', 'text-muted');
+          badge.classList.add('border-done', 'bg-done', 'text-white');
+          badge.textContent = '✓';
+        }
+        if (status) {
+          status.classList.remove('text-muted');
+          status.classList.add('text-done');
+          status.textContent = 'Completada';
+        }
+      }
+    });
+  } catch {
+    // ignore
+  }
+</script>

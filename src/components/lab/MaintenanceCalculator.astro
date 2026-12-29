@@ -1,0 +1,133 @@
+<section id="sim-mantenimiento" class="lab-panel hidden grid gap-8 lg:grid-cols-12 items-start">
+  <div class="lg:col-span-7 rounded-2xl border border-line bg-surface p-6 sm:p-8 space-y-6">
+    <div>
+      <h2 class="font-display text-2xl font-bold text-ink">Calculadora de mantenimiento web</h2>
+      <p class="mt-2 text-sm text-body">
+        Marca las tareas recurrentes, la frecuencia y la bolsa de cambios para estimar una cuota mensual rentable.
+      </p>
+    </div>
+
+    <div class="space-y-3">
+      <p class="text-sm font-semibold text-ink">Tareas preventivas incluidas</p>
+      <div class="grid gap-2.5 sm:grid-cols-2 text-sm">
+        <label class="flex items-start gap-2.5 rounded-lg border border-line p-3 cursor-pointer hover:bg-canvas">
+          <input type="checkbox" class="mc-task mt-0.5 accent-accent" data-hours="0.4" data-cost="4" checked />
+          <span><span class="font-medium text-ink block">Copias externas y revisión</span><span class="text-xs text-muted">0,4 h + 4 € nube/mes</span></span>
+        </label>
+        <label class="flex items-start gap-2.5 rounded-lg border border-line p-3 cursor-pointer hover:bg-canvas">
+          <input type="checkbox" class="mc-task mt-0.5 accent-accent" data-hours="0.5" data-cost="0" checked />
+          <span><span class="font-medium text-ink block">Actualizaciones controladas</span><span class="text-xs text-muted">0,5 h/mes</span></span>
+        </label>
+        <label class="flex items-start gap-2.5 rounded-lg border border-line p-3 cursor-pointer hover:bg-canvas">
+          <input type="checkbox" class="mc-task mt-0.5 accent-accent" data-hours="0.25" data-cost="2" checked />
+          <span><span class="font-medium text-ink block">Monitorización y SSL</span><span class="text-xs text-muted">0,25 h + 2 €/mes</span></span>
+        </label>
+        <label class="flex items-start gap-2.5 rounded-lg border border-line p-3 cursor-pointer hover:bg-canvas">
+          <input type="checkbox" class="mc-task mt-0.5 accent-accent" data-hours="0.25" data-cost="0" checked />
+          <span><span class="font-medium text-ink block">Revisión de formularios</span><span class="text-xs text-muted">0,25 h/mes</span></span>
+        </label>
+        <label class="flex items-start gap-2.5 rounded-lg border border-line p-3 cursor-pointer hover:bg-canvas">
+          <input type="checkbox" class="mc-task mt-0.5 accent-accent" data-hours="0.4" data-cost="3" />
+          <span><span class="font-medium text-ink block">Seguridad avanzada e informe</span><span class="text-xs text-muted">0,4 h + 3 €/mes</span></span>
+        </label>
+        <label class="flex items-start gap-2.5 rounded-lg border border-line p-3 cursor-pointer hover:bg-canvas">
+          <input type="checkbox" class="mc-task mt-0.5 accent-accent" data-hours="0.5" data-cost="0" />
+          <span><span class="font-medium text-ink block">Revisión de velocidad y tienda</span><span class="text-xs text-muted">0,5 h/mes</span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div>
+        <div class="flex items-center justify-between text-sm">
+          <label for="mc-bag" class="font-semibold text-ink">Bolsa mensual de cambios</label>
+          <span id="mc-bag-val" class="font-mono font-medium text-accent tabular-nums">1 h</span>
+        </div>
+        <input id="mc-bag" type="range" min="0" max="6" step="0.5" value="1" class="mt-2 w-full accent-accent" />
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between text-sm">
+          <label for="mc-rate" class="font-semibold text-ink">Tu tarifa horaria</label>
+          <span id="mc-rate-val" class="font-mono font-medium text-accent tabular-nums">45 €/h</span>
+        </div>
+        <input id="mc-rate" type="range" min="25" max="110" step="5" value="45" class="mt-2 w-full accent-accent" />
+      </div>
+
+      <div class="sm:col-span-2">
+        <label for="mc-freq" class="block text-sm font-semibold text-ink">Frecuencia de revisión</label>
+        <select id="mc-freq" class="mt-2 w-full rounded-lg border border-line bg-surface px-3.5 py-2 text-sm text-ink">
+          <option value="1" selected>Mensual estándar (×1,0)</option>
+          <option value="1.35">Quincenal prioritaria (×1,35)</option>
+          <option value="1.75">Semanal crítica / e-commerce (×1,75)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 rounded-2xl border border-line bg-surface p-6 sm:p-8 space-y-5">
+    <div>
+      <p class="text-xs font-medium text-muted">Cuota mensual orientativa (base imponible)</p>
+      <p id="mc-total" class="mt-1 font-display text-4xl font-bold text-ink tabular-nums">115 €/mes</p>
+      <p id="mc-annual" class="mt-1 text-xs font-medium text-done">Ingreso anual por cliente: 1.380 €</p>
+    </div>
+
+    <div class="border-t border-line pt-4 space-y-3 text-sm">
+      <div class="flex justify-between">
+        <span class="text-body">Horas totales estimadas / mes</span>
+        <span id="mc-hours" class="font-mono font-medium text-ink tabular-nums">2,4 h</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-body">Coste herramientas / nube</span>
+        <span id="mc-direct" class="font-mono font-medium text-ink tabular-nums">6 €</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-body">10 clientes similares al mes</span>
+        <span id="mc-x10" class="font-mono font-semibold text-ink tabular-nums">1.150 €/mes</span>
+      </div>
+    </div>
+
+    <div class="rounded-xl bg-canvas p-4 text-xs leading-relaxed text-body">
+      <p class="font-semibold text-ink">Sugerencia comercial</p>
+      <p class="mt-1">Aclara siempre que las horas de cambios no se acumulan al mes siguiente y excluye rediseños o nuevas secciones grandes.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const mcBag = document.getElementById('mc-bag') as HTMLInputElement | null;
+  const mcRate = document.getElementById('mc-rate') as HTMLInputElement | null;
+  const mcFreq = document.getElementById('mc-freq') as HTMLSelectElement | null;
+
+  function updateMaint() {
+    if (!mcBag || !mcRate || !mcFreq) return;
+    let baseHours = 0;
+    let directCost = 0;
+    document.querySelectorAll('.mc-task:checked').forEach((el) => {
+      const inp = el as HTMLInputElement;
+      baseHours += Number(inp.dataset.hours || 0);
+      directCost += Number(inp.dataset.cost || 0);
+    });
+
+    const bag = Number(mcBag.value) || 0;
+    const rate = Number(mcRate.value) || 45;
+    const freqMult = Number(mcFreq.value) || 1;
+    const totalHours = baseHours * freqMult + bag;
+    const monthly = Math.ceil(((totalHours * rate + directCost) / 5)) * 5;
+
+    (document.getElementById('mc-bag-val')!).textContent = `${bag.toLocaleString('es-ES')} h`;
+    (document.getElementById('mc-rate-val')!).textContent = `${rate} €/h`;
+    (document.getElementById('mc-total')!).textContent = `${monthly.toLocaleString('es-ES')} €/mes`;
+    (document.getElementById('mc-annual')!).textContent = `Ingreso anual por cliente: ${(monthly * 12).toLocaleString('es-ES')} €`;
+    (document.getElementById('mc-hours')!).textContent = `${totalHours.toFixed(1).replace('.', ',')} h`;
+    (document.getElementById('mc-direct')!).textContent = `${directCost} €`;
+    (document.getElementById('mc-x10')!).textContent = `${(monthly * 10).toLocaleString('es-ES')} €/mes`;
+  }
+
+  document.querySelectorAll('.mc-task').forEach((t) => t.addEventListener('change', updateMaint));
+  [mcBag, mcRate, mcFreq].forEach((el) => {
+    el?.addEventListener('input', updateMaint);
+    el?.addEventListener('change', updateMaint);
+  });
+  updateMaint();
+</script>

@@ -1,0 +1,89 @@
+<section id="sim-rentabilidad-proyecto" class="lab-panel hidden grid gap-8 lg:grid-cols-12 items-start">
+  <div class="lg:col-span-7 rounded-2xl border border-line bg-surface p-6 sm:p-8 space-y-6">
+    <div>
+      <h2 class="font-display text-2xl font-bold text-ink">Calculadora de rentabilidad por proyecto</h2>
+      <p class="mt-2 text-sm text-body">
+        Comprueba cuánto te rinde realmente cada hora dedicada a un encargo concreto descontando gastos y costes adicionales.
+      </p>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div>
+        <label for="prp-price" class="block text-sm font-semibold text-ink">Precio del proyecto (€ base)</label>
+        <input id="prp-price" type="number" min="0" step="50" value="1850" class="mt-2 w-full rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-mono tabular-nums text-ink" />
+      </div>
+      <div>
+        <label for="prp-hours" class="block text-sm font-semibold text-ink">Horas reales totales</label>
+        <p class="text-xs text-muted">Reuniones, diseño, código, cambios y entrega</p>
+        <input id="prp-hours" type="number" min="1" step="1" value="36" class="mt-2 w-full rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-mono tabular-nums text-ink" />
+      </div>
+      <div>
+        <label for="prp-direct" class="block text-sm font-semibold text-ink">Gastos directos (€)</label>
+        <p class="text-xs text-muted">Licencias, plugins, fuentes o fotos</p>
+        <input id="prp-direct" type="number" min="0" step="10" value="90" class="mt-2 w-full rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-mono tabular-nums text-ink" />
+      </div>
+      <div>
+        <label for="prp-extra" class="block text-sm font-semibold text-ink">Otros costes / colaboradores (€)</label>
+        <p class="text-xs text-muted">Copywriting, fotografía o soporte puntual</p>
+        <input id="prp-extra" type="number" min="0" step="10" value="150" class="mt-2 w-full rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-mono tabular-nums text-ink" />
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 rounded-2xl border border-line bg-surface p-6 sm:p-8 space-y-5">
+    <div>
+      <p class="text-xs font-medium text-muted">Rendimiento real por hora (antes de impuestos)</p>
+      <p id="prp-hourly" class="mt-1 font-display text-4xl font-bold text-ink tabular-nums">45 €/h</p>
+      <p id="prp-note" class="mt-1 text-xs font-medium text-done">Rentabilidad saludable para un estudio freelance.</p>
+    </div>
+
+    <div class="border-t border-line pt-4 space-y-3 text-sm">
+      <div class="flex justify-between">
+        <span class="text-body">Margen antes de impuestos</span>
+        <span id="prp-margin" class="font-mono font-semibold text-ink tabular-nums">1.610 €</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-body">Porcentaje sobre precio</span>
+        <span id="prp-pct" class="font-mono font-medium text-ink tabular-nums">87 %</span>
+      </div>
+      <div class="flex justify-between border-t border-line pt-3">
+        <span class="text-body">Costes totales descontados</span>
+        <span id="prp-costs" class="font-mono font-medium text-ink tabular-nums">240 €</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const prpIds = ['prp-price', 'prp-hours', 'prp-direct', 'prp-extra'];
+  function updatePRP() {
+    const price = Math.max(0, Number((document.getElementById('prp-price') as HTMLInputElement)?.value || 0));
+    const hours = Math.max(1, Number((document.getElementById('prp-hours') as HTMLInputElement)?.value || 1));
+    const direct = Math.max(0, Number((document.getElementById('prp-direct') as HTMLInputElement)?.value || 0));
+    const extra = Math.max(0, Number((document.getElementById('prp-extra') as HTMLInputElement)?.value || 0));
+
+    const costs = direct + extra;
+    const margin = price - costs;
+    const hourly = margin / hours;
+    const pct = price > 0 ? Math.round((margin / price) * 100) : 0;
+
+    (document.getElementById('prp-hourly')!).textContent = `${hourly.toFixed(1).replace('.', ',')} €/h`;
+    (document.getElementById('prp-margin')!).textContent = `${Math.round(margin).toLocaleString('es-ES')} €`;
+    (document.getElementById('prp-pct')!).textContent = `${pct} %`;
+    (document.getElementById('prp-costs')!).textContent = `${Math.round(costs).toLocaleString('es-ES')} €`;
+
+    const note = document.getElementById('prp-note')!;
+    if (hourly < 25) {
+      note.className = 'mt-1 text-xs font-medium text-red-700';
+      note.textContent = 'Rendimiento bajo: conviene revisar alcance, horas o tarifa antes de repetir este tipo de proyecto.';
+    } else if (hourly < 40) {
+      note.className = 'mt-1 text-xs font-medium text-caution';
+      note.textContent = 'Rentabilidad ajustada: asegúrate de acotar revisiones y mejorar procesos.';
+    } else {
+      note.className = 'mt-1 text-xs font-medium text-done';
+      note.textContent = 'Rentabilidad saludable antes de gastos fijos e impuestos.';
+    }
+  }
+  prpIds.forEach((id) => document.getElementById(id)?.addEventListener('input', updatePRP));
+  updatePRP();
+</script>

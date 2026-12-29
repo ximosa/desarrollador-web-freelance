@@ -1,0 +1,111 @@
+---
+import { M12_ASSESSMENT_CASES } from '../data/m12-assessment';
+---
+
+<section id="evaluacion-modulo-12" class="mx-auto max-w-5xl px-4 pb-14 sm:px-6 lg:px-8">
+  <div class="rounded-2xl border border-line bg-surface p-6 sm:p-8">
+    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+      <div>
+        <p class="text-xs font-medium text-muted">Evaluación práctica del Módulo 12 · Guardada localmente</p>
+        <h2 class="mt-1 font-display text-2xl font-bold text-ink">Resuelve 6 situaciones reales de gestión</h2>
+        <p class="mt-1 text-sm text-body">Elige tu respuesta en cada caso para comprobar la solución recomendada y las consecuencias reales de cada decisión.</p>
+      </div>
+      <div class="text-right">
+        <p class="text-xs text-muted">Aciertos</p>
+        <p id="m12-quiz-score" class="font-display text-2xl font-bold text-accent tabular-nums">0 / {M12_ASSESSMENT_CASES.length}</p>
+      </div>
+    </div>
+
+    <div class="mt-6 space-y-6">
+      {M12_ASSESSMENT_CASES.map((item) => (
+        <article class="rounded-xl border border-line bg-canvas p-5" data-m12-case={item.id}>
+          <h3 class="font-display text-lg font-bold text-ink">{item.title}</h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-body">{item.situation}</p>
+
+          <div class="mt-4 space-y-2.5">
+            {item.options.map((opt, oi) => (
+              <button
+                type="button"
+                data-case-id={item.id}
+                data-opt-idx={oi}
+                data-correct={String(opt.correct)}
+                data-consequence={opt.consequence}
+                data-solution={opt.solution}
+                class="m12-quiz-opt w-full rounded-lg border border-line bg-surface p-3.5 text-left text-sm leading-relaxed text-body hover:border-accent transition-colors cursor-pointer"
+              >
+                <span class="font-semibold text-ink mr-1.5">{oi === 0 ? 'A.' : 'B.'}</span>
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <div data-case-feedback={item.id} class="hidden mt-4 rounded-lg border p-4 text-sm leading-relaxed" aria-live="polite">
+            <p class="fb-title text-xs font-semibold"></p>
+            <p class="fb-consequence mt-1 text-body"></p>
+            <p class="fb-solution mt-2 text-ink"></p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const QUIZ_KEY = 'webgae_m12_assessment_v1';
+
+  function loadQuiz(): Record<string, boolean> {
+    try {
+      return JSON.parse(localStorage.getItem(QUIZ_KEY) || '{}');
+    } catch {
+      return {};
+    }
+  }
+
+  function updateScore() {
+    const data = loadQuiz();
+    const score = Object.values(data).filter(Boolean).length;
+    const total = document.querySelectorAll('[data-m12-case]').length;
+    const el = document.getElementById('m12-quiz-score');
+    if (el) el.textContent = `${score} / ${total}`;
+  }
+
+  document.querySelectorAll('.m12-quiz-opt').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const caseId = btn.getAttribute('data-case-id') || '';
+      const isCorrect = btn.getAttribute('data-correct') === 'true';
+      const consequence = btn.getAttribute('data-consequence') || '';
+      const solution = btn.getAttribute('data-solution') || '';
+      const box = document.querySelector(`[data-case-feedback="${caseId}"]`);
+      if (!box) return;
+
+      box.classList.remove('hidden', 'border-teal-200', 'bg-done-soft', 'border-amber-200', 'bg-caution-soft');
+      const title = box.querySelector('.fb-title') as HTMLElement;
+      const cons = box.querySelector('.fb-consequence') as HTMLElement;
+      const sol = box.querySelector('.fb-solution') as HTMLElement;
+
+      if (isCorrect) {
+        box.classList.add('border-teal-200', 'bg-done-soft');
+        title.className = 'fb-title text-xs font-semibold text-done';
+        title.textContent = 'Respuesta adecuada';
+      } else {
+        box.classList.add('border-amber-200', 'bg-caution-soft');
+        title.className = 'fb-title text-xs font-semibold text-caution';
+        title.textContent = 'Riesgo detectado';
+      }
+
+      cons.textContent = `Consecuencia: ${consequence}`;
+      sol.textContent = `Recomendación: ${solution}`;
+
+      const data = loadQuiz();
+      data[caseId] = isCorrect;
+      try {
+        localStorage.setItem(QUIZ_KEY, JSON.stringify(data));
+      } catch {
+        // ignore
+      }
+      updateScore();
+    });
+  });
+
+  updateScore();
+</script>

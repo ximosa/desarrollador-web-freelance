@@ -1,0 +1,116 @@
+<section id="sim-rentabilidad" class="lab-panel hidden grid gap-8 lg:grid-cols-12 items-start">
+  <div class="lg:col-span-7 rounded-2xl border border-line bg-surface p-6 sm:p-8 space-y-6">
+    <div>
+      <h2 class="font-display text-2xl font-bold text-ink">Calculadora de rentabilidad freelance</h2>
+      <p class="mt-2 text-sm text-body">
+        Calcula cuánta facturación anual y qué tarifa horaria orientativa necesitas para cubrir gastos y alcanzar tu objetivo económico bruto antes de impuestos.
+      </p>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div>
+        <label for="pc-goal" class="block text-sm font-semibold text-ink">Objetivo mensual bruto (€)</label>
+        <p class="text-xs text-muted">Antes de impuestos personales (IRPF)</p>
+        <input id="pc-goal" type="number" min="500" max="20000" step="100" value="2500" class="mt-2 w-full rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-mono tabular-nums text-ink" />
+      </div>
+
+      <div>
+        <label for="pc-expenses" class="block text-sm font-semibold text-ink">Gastos fijos mensuales (€)</label>
+        <p class="text-xs text-muted">Cuota, gestoría, software, internet, equipo</p>
+        <input id="pc-expenses" type="number" min="0" max="10000" step="25" value="600" class="mt-2 w-full rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-mono tabular-nums text-ink" />
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between text-sm">
+          <label for="pc-billable-hours" class="font-semibold text-ink">Horas facturables / semana</label>
+          <span id="pc-billable-val" class="font-mono font-medium text-accent tabular-nums">22 h</span>
+        </div>
+        <input id="pc-billable-hours" type="range" min="8" max="35" step="1" value="22" class="mt-2 w-full accent-accent" />
+        <p class="mt-1 text-xs text-muted">Excluye prospección, correos, formación y administración.</p>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between text-sm">
+          <label for="pc-weeks" class="font-semibold text-ink">Semanas trabajadas / año</label>
+          <span id="pc-weeks-val" class="font-mono font-medium text-accent tabular-nums">45 sem.</span>
+        </div>
+        <input id="pc-weeks" type="range" min="36" max="50" step="1" value="45" class="mt-2 w-full accent-accent" />
+        <p class="mt-1 text-xs text-muted">Descontando vacaciones, festivos y posibles bajas.</p>
+      </div>
+    </div>
+
+    <div role="note" class="rounded-xl border border-amber-200 bg-caution-soft p-4 text-xs leading-relaxed text-body">
+      <strong class="text-caution">Aviso importante:</strong> este resultado NO representa beneficio neto después de impuestos. Muestra la facturación orientativa (base imponible sin IVA) necesaria antes de liquidar IRPF y otras obligaciones aplicables a tu caso.
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 rounded-2xl border border-line bg-surface p-6 sm:p-8 space-y-5">
+    <div>
+      <p class="text-xs font-medium text-muted">Tarifa horaria mínima orientativa (antes de impuestos)</p>
+      <p id="pc-rate" class="mt-1 font-display text-4xl font-bold text-ink tabular-nums">38 €/h</p>
+      <p id="pc-rec-rate" class="mt-1 text-xs font-medium text-accent">Tarifa recomendada con margen (+15 %): 44 €/h</p>
+    </div>
+
+    <div class="border-t border-line pt-4 space-y-3 text-sm">
+      <div class="flex justify-between">
+        <span class="text-body">Facturación anual necesaria</span>
+        <span id="pc-annual-rev" class="font-mono font-semibold text-ink tabular-nums">37.200 €</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-body">Media mensual a facturar (12 meses)</span>
+        <span id="pc-monthly-rev" class="font-mono font-medium text-ink tabular-nums">3.100 €</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-body">Gastos fijos anuales estimados</span>
+        <span id="pc-annual-exp" class="font-mono font-medium text-ink tabular-nums">7.200 €</span>
+      </div>
+      <div class="flex justify-between border-t border-line pt-3">
+        <span class="text-body">Horas facturables anuales</span>
+        <span id="pc-annual-hours" class="font-mono font-medium text-ink tabular-nums">990 h</span>
+      </div>
+    </div>
+
+    <div class="rounded-xl bg-canvas p-4 text-xs leading-relaxed text-body">
+      <p class="font-semibold text-ink">Equivalencia comercial rápida</p>
+      <p id="pc-equiv" class="mt-1">Para alcanzar esta facturación anual necesitarías unos 21 proyectos medios de 1.800 € al año, o una combinación de proyectos + 10 clientes de mantenimiento.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const pcGoal = document.getElementById('pc-goal') as HTMLInputElement | null;
+  const pcExp = document.getElementById('pc-expenses') as HTMLInputElement | null;
+  const pcHours = document.getElementById('pc-billable-hours') as HTMLInputElement | null;
+  const pcWeeks = document.getElementById('pc-weeks') as HTMLInputElement | null;
+
+  function updateProfit() {
+    if (!pcGoal || !pcExp || !pcHours || !pcWeeks) return;
+    const goal = Math.max(0, Number(pcGoal.value) || 0);
+    const expenses = Math.max(0, Number(pcExp.value) || 0);
+    const hoursWk = Number(pcHours.value) || 22;
+    const weeksYr = Number(pcWeeks.value) || 45;
+
+    const annualExp = expenses * 12;
+    const annualNeeded = (goal + expenses) * 12;
+    const annualHours = hoursWk * weeksYr;
+    const minRate = annualHours > 0 ? annualNeeded / annualHours : 0;
+    const recRate = Math.ceil((minRate * 1.15) / 1) * 1;
+    const avgProjects = Math.max(1, Math.round(annualNeeded / 1800));
+
+    (document.getElementById('pc-billable-val')!).textContent = `${hoursWk} h`;
+    (document.getElementById('pc-weeks-val')!).textContent = `${weeksYr} sem.`;
+    (document.getElementById('pc-rate')!).textContent = `${Math.ceil(minRate)} €/h`;
+    (document.getElementById('pc-rec-rate')!).textContent = `Tarifa recomendada con margen (+15 %): ${recRate} €/h`;
+    (document.getElementById('pc-annual-rev')!).textContent = `${Math.round(annualNeeded).toLocaleString('es-ES')} €`;
+    (document.getElementById('pc-monthly-rev')!).textContent = `${Math.round(annualNeeded / 12).toLocaleString('es-ES')} €`;
+    (document.getElementById('pc-annual-exp')!).textContent = `${Math.round(annualExp).toLocaleString('es-ES')} €`;
+    (document.getElementById('pc-annual-hours')!).textContent = `${annualHours.toLocaleString('es-ES')} h`;
+    (document.getElementById('pc-equiv')!).textContent =
+      `Equivale a unos ${avgProjects} proyectos de 1.800 € al año, o menos proyectos si cubres parte de tu base con planes mensuales de mantenimiento.`;
+  }
+
+  [pcGoal, pcExp, pcHours, pcWeeks].forEach((el) => {
+    el?.addEventListener('input', updateProfit);
+  });
+  updateProfit();
+</script>
