@@ -199,6 +199,7 @@ Disponibles en `/recursos` con filtro por categoría, edición directa en el nav
 │   └── styles/
 │       └── global.css              # Tokens de Tailwind v4 y reglas de impresión
 ├── astro.config.mjs                # Salida estática y configuración condicional de GitHub Pages
+├── package-lock.json
 ├── package.json
 └── tsconfig.json
 ```
@@ -256,10 +257,10 @@ La aplicación quedará disponible en `http://localhost:3000` (vinculada a `0.0.
 El repositorio incluye el flujo automatizado `.github/workflows/deploy.yml`, configurado para:
 
 1. Ejecutarse al hacer `push` en la rama `main` o manualmente mediante `workflow_dispatch`.
-2. Configurar **Node.js 22** con caché de npm.
-3. Instalar dependencias con `npm ci`.
+2. Descargar el repositorio con `actions/checkout@v6` y configurar **Node.js 22** mediante `actions/setup-node@v6`.
+3. Instalar dependencias con `npm ci` cuando existe `package-lock.json` (incluido actualmente en la raíz del repositorio), con alternativa automática a `npm install --no-audit --no-fund` si faltara el archivo de bloqueo.
 4. Compilar el sitio estático ejecutando `npm run build` con la variable de entorno `GITHUB_PAGES="true"`.
-5. Subir el artefacto `./dist` mediante `actions/upload-pages-artifact@v3` y publicarlo con `actions/deploy-pages@v4`.
+5. Subir el artefacto `./dist` mediante `actions/upload-pages-artifact@v5` y publicarlo con `actions/deploy-pages@v5`.
 
 En `astro.config.mjs`, la variable `GITHUB_PAGES=true` activa:
 
@@ -267,8 +268,6 @@ En `astro.config.mjs`, la variable `GITHUB_PAGES=true` activa:
 - `base: '/desarrollador-web-freelance'`
 
 Todas las rutas internas usan la función `withBase()` de `src/lib/url.ts` para resolver correctamente tanto en `/` (local) como en `/desarrollador-web-freelance/` (GitHub Pages).
-
-> **Observación técnica sobre el bloqueo de dependencias**: el workflow `.github/workflows/deploy.yml` ejecuta `npm ci`, que requiere un archivo `package-lock.json` en la raíz del repositorio. En el estado actual del repositorio existe `bun.lock` y no aparece `package-lock.json`.
 
 ---
 
